@@ -6,8 +6,6 @@ R3N Ledger is a Windows bookkeeping app for **UK sole traders using cash basis a
 
 ![R3N Ledger showing the Overview screen with a fresh, empty ledger](docs/images/r3n-ledger.png)
 
-*The app with a fresh, empty ledger. No personal or financial records are shown.*
-
 ## Download and install
 
 **[Download the latest Windows installer](https://github.com/renegadebit/r3n-ledger/releases/latest)**

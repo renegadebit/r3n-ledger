@@ -114,6 +114,11 @@
   @apply bg-neutral text-neutral-content;
   border-color: color-mix(in oklch, var(--color-neutral-content) 12%, transparent);
 }
+/* Ghost buttons use base colours directly rather than inheriting sidebar text. */
+.sidebar .btn-ghost {
+  --color-base-content: var(--color-neutral-content);
+  --color-base-200: var(--color-neutral);
+}
 .sidebar .menu a:hover {
   background-color: color-mix(in oklch, var(--color-neutral-content) 10%, transparent);
 }

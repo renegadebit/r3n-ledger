@@ -4,6 +4,10 @@ Keep your business records organised and get your Self Assessment figures ready,
 
 R3N Ledger is a Windows bookkeeping app for **UK sole traders using cash basis accounting**. Import your bank statements, sort business and personal transactions, and see your income, allowable expenses and profit in one place. Your records stay on your computer.
 
+![R3N Ledger showing the Overview screen with a fresh, empty ledger](docs/images/r3n-ledger.png)
+
+*The app with a fresh, empty ledger. No personal or financial records are shown.*
+
 ## Download and install
 
 **[Download the latest Windows installer](https://github.com/renegadebit/r3n-ledger/releases/latest)**

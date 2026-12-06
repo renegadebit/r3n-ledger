@@ -1,0 +1,10 @@
+Generated with the built-in image_gen tool.
+
+Use case: logo-brand
+Asset type: square desktop application icon for R3N Ledger, a local bookkeeping app.
+Primary request: Create one polished, distinctive ledger-book icon, absolutely no R monogram or letters.
+Subject: A bold simplified upright accounting ledger, with a red spine, ivory page surface, and a few thick aligned dark bookkeeping rows separated into two columns; a small red check mark integrated neatly at the lower right conveys reviewed records.
+Style: Precise minimal graphic icon, clean vector-like edges, confident simple geometry, restrained subtle depth.
+Color palette: Match the application's black and red theme: near-black charcoal, rich red, warm white.
+Composition: Single centered large symbol on a near-black rounded-square tile; transparent canvas outside the rounded tile. Generous consistent inset. Square aspect ratio. Readable silhouette at small taskbar sizes. Straight-on view.
+Constraints: No text, no letters, no R, no wordmark, no watermark, no mockup, no decorative scene, no extra icons, no tiny numbers or details. Deliver a finished icon, not a presentation board.

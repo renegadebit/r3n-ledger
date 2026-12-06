@@ -1,0 +1,30 @@
+appId: uk.r3n.ledger
+productName: R3N Ledger
+copyright: Copyright © R3N
+directories:
+  output: release
+  buildResources: resources
+# Only the built app. Never source, tests, statements, workbooks or databases.
+# Name the build folders explicitly: out/ can hold other, unrelated files.
+files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
+  - package.json
+asarUnpack:
+  - node_modules/better-sqlite3/**
+win:
+  target: nsis
+  icon: resources/icon.ico
+  artifactName: R3N-Ledger-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: resources/icon.ico
+  uninstallerIcon: resources/icon.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: R3N Ledger
+  # Uninstalling never deletes the ledger in %APPDATA%\R3N Ledger.
+  deleteAppDataOnUninstall: false

@@ -14,7 +14,10 @@ files:
 asarUnpack:
   - node_modules/better-sqlite3/**
 win:
-  target: nsis
+  target:
+    - target: nsis
+      arch:
+        - x64
   icon: resources/icon.ico
   artifactName: R3N-Ledger-Setup-${version}.${ext}
 nsis:

@@ -1,188 +1,75 @@
 # R3N Ledger
 
-Local-first desktop bookkeeping for **UK sole traders using cash basis accounting**, built to prepare the
-self-employment figures for Self Assessment. It replaces a spreadsheet workflow with:
+Keep your business records organised and get your Self Assessment figures ready, without a subscription or an online account.
 
-**Import → Categorise → Review → Report → Export**
+R3N Ledger is a Windows bookkeeping app for **UK sole traders using cash basis accounting**. Import your bank statements, sort business and personal transactions, and see your income, allowable expenses and profit in one place. Your records stay on your computer.
 
-All data stays on your computer in a single SQLite database. There is no account, no cloud service and no
-network access.
+## Download and install
 
-> R3N Ledger helps you organise and total your records. It does not give tax advice and does not file
-> anything with HMRC.
+**[Download the latest Windows installer](https://github.com/renegadebit/r3n-ledger/releases/latest)**
 
-## Status
+1. Open the latest release and download the **R3N-Ledger-Setup-…exe** installer.
+2. Run the installer and follow the steps to choose where to install the app.
+3. Open **R3N Ledger** from your Start menu or desktop shortcut.
 
-All six phases are complete: foundation, imports and transactions, rules and the review queue, accounts, reports/exports/backup, and refinement. See [ROADMAP.md](ROADMAP.md) for what comes next and
-[ARCHITECTURE.md](ARCHITECTURE.md) for how the app is built.
+The download is for **64-bit Windows**. You don't need Node.js, Excel or any development tools to use it. macOS and Linux installers are not available.
 
-## Requirements
+The installer is not code-signed, so Windows may show a SmartScreen warning. If you downloaded it from this repository's release page and want to proceed, select **More info → Run anyway**.
 
-- Node.js 22.12 or newer
-- Windows (macOS/Linux should work but are not tested yet)
+To update, back up your ledger in Settings, close the app, then run the newer installer. Uninstalling the app keeps your ledger on your computer.
 
-## Getting started
+## Your first statement
 
-```sh
-npm install        # also rebuilds better-sqlite3 for Electron
-npm run dev        # run with hot reload
-```
+1. Go to **Bank Accounts** and add an account, such as “Business current account”.
+2. Open **Imports**, choose **Import statement**, and select the account and your bank's CSV or Excel statement.
+3. Check the preview before importing. Starling statements are recognised automatically; transactions already imported are marked as duplicates and skipped.
+4. Open **Review Queue** to sort the transactions that need your attention.
+5. Check **Overview** and **Reports** to see your figures for the selected tax year.
 
-## Scripts
+You can undo an import from the import history if you chose the wrong file. UK tax years run from **6 April to 5 April**; check the year shown at the top of the app when reviewing your records.
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Start the app in development mode with hot reload |
-| `npm run build` | Typecheck, then build main, preload and renderer into `out/` |
-| `npm test` | Run the Vitest suite inside Electron's Node runtime |
-| `npm run typecheck` | Typecheck main/preload/shared/tests and the Vue renderer |
-| `npm run smoke` | Build, launch the real app against a temporary database and verify it boots |
-| `npm run dist` | Build a Windows installer into `release/` |
+## Spend less time categorising
 
-Tests run under Electron (`ELECTRON_RUN_AS_NODE`) because `better-sqlite3` is compiled for Electron's ABI;
-this means tests use exactly the same native binary as the app.
+The **Review Queue** groups transactions by merchant, so you can deal with several payments at once. Choose whether they are business, personal, transfers or excluded. For business transactions, choose a category too.
 
-## Installing
+Leave **Create rule for future imports** selected to remember your choice. Rules can categorise matching transactions automatically the next time you import. They leave manually reviewed transactions alone unless you explicitly choose to include them when applying rules.
 
-`npm run dist` builds `release/R3N-Ledger-Setup-<version>.exe`, a per-user installer with desktop and
-Start menu shortcuts. It isn't code-signed, so Windows SmartScreen may warn the first time: choose
-**More info → Run anyway**. Uninstalling never deletes your ledger.
+Use **Transactions** to search your records or make individual changes. Double-click a transaction to see its original statement details and change history. Press **?** in the app for keyboard shortcuts.
 
-The installer contains only `out/main`, `out/preload`, `out/renderer` and the runtime dependencies.
-Never put statements, workbooks or databases inside those folders.
+## Handle the details
 
-To regenerate the icons from `resources/r3n-ledger-icon.png`, run `npx electron scripts/make-icons.cjs`.
+- **Shared costs:** split a transaction between categories or businesses, or enter a business-use percentage for a bill that is partly personal.
+- **Refunds:** link a refund to the original payment so it reduces the right expense or income category.
+- **Cash and corrections:** use Adjustments for business money that doesn't appear on a bank statement.
+- **Payment processor fees:** if you record net payouts from a service such as Etsy, PayPal or Stripe as sales, **Gross up processor fees** adds the fees to both sales and expenses. Don't enter those same gross sales again as a separate adjustment.
+- **More than one business:** assign transactions to businesses and filter the reports to see each one separately.
 
-## Importing a statement
+## See your figures and export your records
 
-1. **Bank Accounts** → add your account (e.g. "Starling Business").
-2. **Imports** → *Import statement* → choose the account and the exported CSV/XLSX.
-3. Check the preview. Starling exports are recognised automatically, and rows already in the
-   ledger are marked as duplicates and skipped.
-4. Click *Import*. The header switches to the statement's tax year. Any import can be rolled back
-   from the history table.
+**Overview** shows income, allowable expenses and cash-basis profit, plus anything that still needs attention. Choose a tax year or a custom date range at the top of the app.
 
-Tax years run 6 April – 5 April, so a statement exported "5 Apr – 4 Apr" puts its first day in the
-previous tax year.
+**Reports** includes profit and loss, Self Assessment lines, monthly totals, suppliers, income sources and a breakdown by business. Click a figure to see the records behind it.
 
-## Categorising: the review queue and rules
+From the Reports toolbar, export an **Excel workbook** or **CSV** files to keep with your records or share with your accountant. The workbook includes detailed ledger lines and formulas so you can trace the totals.
 
-Enabled rules run automatically on every import. The **Review Queue** groups everything they didn't
-categorise by merchant, with the busiest merchants first:
+R3N Ledger helps you organise and total your records. **It does not provide tax advice or submit a tax return to HMRC.**
 
-1. Pick a group. If you've categorised that merchant before, the queue suggests the same decision.
-2. Choose a treatment (business, personal, transfer or excluded) and, for business rows, a category.
-3. Leave *Create rule for future imports* ticked to have future imports from this merchant categorised automatically.
-4. Press `Enter` to apply. The rows are marked *reviewed* and the next group opens.
+## Keep a backup
 
-**Rules** lists every rule in priority order (lowest number first). Each rule has conditions on
-description, merchant, reference, amount, direction, type or bank category, and actions that set the
-category, business, merchant name, allowable % or treatment, or flag the row. For each field the
-first matching rule wins, and *Apply rules…* previews any conflicts before it changes anything.
+Go to **Settings → Back up now…** to save your complete ledger as a `.r3nbackup` file. Keep a secure copy somewhere other than this computer: it contains your financial records.
 
-Rules never change a transaction you've reviewed unless you tick *Also change manually reviewed* when applying rules.
-Double-click any transaction to see its original bank data and its full change history, including
-which rule changed what.
+To recover your records, choose **Settings → Restore from backup…**. The app checks the backup and shows what it contains before replacing your ledger. It saves a safety copy of your current data first, then restarts.
 
-## Accounts: profit, splits, refunds and adjustments
+The app also keeps the most recent seven daily safety copies on the same computer. These help with mistakes but won't protect you if the computer or disk is lost. Overview reminds you when you haven't made your own backup for 30 days.
 
-The **Overview** shows your cash-basis profit for the selected period, as income less allowable
-expenses. It also gives a Self Assessment summary by line, and lists anything not yet counted:
-uncategorised transactions, flagged ones, and categories with no Self Assessment line. The period is
-a tax year by default. Choose *Custom range…* in the header for any other dates.
+## Privacy and your data
 
-- **Categories** can be added, edited, moved and deactivated. A subcategory has the same kind as its
-  parent and uses the parent's Self Assessment line unless you set its own. A category's *default
-  allowable %* is the share of its spending that counts as an allowable expense (Entertainment
-  starts at 0%). A category can only be deleted when nothing uses it.
-- **Split** a transaction (select one row, or open it with a double-click) when it covers more than
-  one thing: several categories, two businesses, or a shared cost. For a shared cost such as a phone
-  bill, enter the business-use percentage and the rest becomes personal. Rules never change a split
-  transaction.
-- **Refunds:** open a refund and use *Mark as a refund of…* to link it to the original payment. It
-  takes the original's category, so it reduces that expense, or reduces income if you refunded a
-  customer.
-- **Adjustments** record business money that isn't on a bank statement, such as cash takings, cash
-  spending and corrections.
-  - **Processor fees:** if Etsy, PayPal or Stripe pay you sales minus their fees and you categorise
-    the payouts as sales, use *Gross up processor fees*. It adds the fees to both sales and expenses,
-    so turnover shows the gross figure and profit is unchanged.
-  - Don't also enter those gross sales as an adjustment, or they'll be counted twice.
+There is no online account, cloud sync or automatic bank connection. You choose the statement files to import, and your ledger is stored locally. You choose whether to copy backups or exports elsewhere.
 
-## Reports and exports
+On Windows, your data normally lives in `%APPDATA%\R3N Ledger`. **Settings** shows the exact location and lets you open the data and log folders. Removing the app does not remove these records.
 
-**Reports** shows the selected period as:
+## Help and feedback
 
-- profit and loss
-- Self Assessment lines
-- monthly figures
-- suppliers and income sources
-- businesses
-- what's not in profit
+**[Report a problem or suggest an improvement](https://github.com/renegadebit/r3n-ledger/issues)**. Include your app version, what you were trying to do and any error message. Please leave bank statements, account details and other private financial records out of issues and screenshots.
 
-Click any figure to see the exact lines behind it; they always add up to that figure. Double-click a
-line to open the transaction and fix it.
-
-**Exports**, from the Reports toolbar:
-
-- **Excel workbook**
-  - Sheets: Summary, Self Assessment, Monthly, Suppliers, Income sources, and Lines (every amount in
-    the period).
-  - Every total is a formula over the Lines sheet, so you can see where each figure comes from in Excel.
-- **CSV**: profit and loss, or every ledger line. Text that a spreadsheet would treat as a formula is
-  neutralised.
-
-## Backup and restore
-
-**Settings → Back up now…** saves a complete copy of your ledger as a single `.r3nbackup` file. It's
-safe to run while you're working.
-
-- Keep copies somewhere other than this computer, and store them securely: they contain your
-  financial records.
-- **Restore from backup…** checks the file and shows what it contains before replacing anything.
-  Your current data is saved to a `backups` folder in the data folder first, and then the app
-  restarts.
-- The app also makes a **daily safety copy** (`backups/auto-YYYY-MM-DD.sqlite`, the newest 7 kept).
-  It's on the same disk, so it guards against mistakes, not a lost computer. It doesn't replace your own backups.
-- **Overview** reminds you if you haven't backed up for 30 days.
-
-## Where your data lives
-
-- Database: `%APPDATA%\R3N Ledger\r3n-ledger.sqlite` on Windows (shown in **Settings**).
-- Override with the `R3N_DB_PATH` environment variable, for example to keep a separate test database.
-- Log file: `logs/r3n-ledger.log` next to the database (**Settings → Open log folder**). It records
-  errors and startup only, never your transactions, and rotates at 1 MB.
-- Window size and position: `window-state.json` in the same folder.
-
-## Privacy
-
-Real statements and workbooks must never be committed. `.gitignore` excludes `*.csv`, `*.xlsx`, `*.sqlite`
-and backups everywhere except `tests/fixtures/`, which holds synthetic data only.
-
-## Keyboard shortcuts
-
-Press `?` anywhere to see these in the app.
-
-| Keys | Action |
-| --- | --- |
-| `?` | Show keyboard shortcuts |
-| `Ctrl+B` | Toggle the sidebar |
-| `Alt+1` … `Alt+0` | Jump to one of the first ten sections in the sidebar |
-| `Ctrl+F` (Transactions) | Focus search |
-| `Ctrl+A` (Transactions) | Select all rows on the page |
-| `Shift+click` (Transactions) | Select a range of rows |
-| `↓`/`↑` or `J`/`K` (Transactions) | Move between rows; with `Shift`, extend the selection |
-| `PgDn`/`PgUp`, `Home`/`End` (Transactions) | Move 15 rows; first or last row |
-| `Space` or `X` (Transactions) | Select or deselect the current row |
-| `Enter` (Transactions) | Open the transaction's details |
-| `S` (Transactions) | Split the transaction |
-| `C` `B` `T` `N` (Transactions) | Edit the category, business, treatment or notes cell |
-| `R` / `F` (Transactions) | Mark reviewed / flag or unflag |
-| `Esc` (Transactions) | Clear selection |
-| `J`/`K` or `↓`/`↑` (Review Queue) | Next or previous merchant |
-| `B` `P` `T` `X` (Review Queue) | Business, personal, transfer, excluded |
-| `C` (Review Queue) | Focus the category picker |
-| `R` (Review Queue) | Toggle *Create rule for future imports* |
-| `S` (Review Queue) | Skip this merchant |
-| `/` (Review Queue) | Filter merchants |
-| `Enter` (Review Queue) | Apply the decision |
+For working on the app itself, see [Development and release instructions](DEVELOPMENT.md), [Architecture](ARCHITECTURE.md) and the [Roadmap](ROADMAP.md).

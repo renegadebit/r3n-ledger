@@ -2,6 +2,7 @@ import Database from 'better-sqlite3'
 import { afterEach, describe, expect, it } from 'vitest'
 import { getSchemaVersion, LATEST_SCHEMA_VERSION, MIGRATIONS, runMigrations, SchemaTooNewError } from '../src/main/db/migrate'
 import { makeContext } from './helpers'
+import { SA_CATEGORIES } from '../src/shared/selfAssessment'
 
 const open: Database.Database[] = []
 const fresh = () => {
@@ -64,6 +65,56 @@ describe('migrations', () => {
     expect(cats.every((c) => c.parentId === null || ids.has(c.parentId))).toBe(true)
     expect(repos.businesses.list()).toHaveLength(1)
     expect(repos.importProfiles.list().map((p) => p.name)).toContain('Starling Bank (CSV)')
+  })
+
+  it('covers every Self Assessment reporting heading and keeps personal costs out of profit', () => {
+    const db = fresh()
+    runMigrations(db)
+    const rows = db.prepare('SELECT name, kind, sa_category, default_allowable_bp FROM categories').all() as
+      { name: string; kind: string; sa_category: string | null; default_allowable_bp: number }[]
+    for (const line of SA_CATEGORIES) {
+      expect(rows.some((row) => row.sa_category === line.code), line.code).toBe(true)
+    }
+    expect(rows.find((row) => row.name === 'Subcontract labour')?.sa_category).toBe('staff_costs')
+    expect(rows.find((row) => row.name === 'Construction subcontractors')?.sa_category).toBe('subcontractors')
+    expect(rows.find((row) => row.name === 'Equipment repairs and maintenance')?.sa_category).toBe('repairs')
+    for (const name of ['Income Tax payments', 'Personal National Insurance', 'Personal pension contributions', 'Loan principal repayments', 'Fines and penalties', 'Everyday clothing']) {
+      expect(rows.find((row) => row.name === name)).toMatchObject({ kind: 'non_business', sa_category: null, default_allowable_bp: 0 })
+    }
+  })
+
+  it('upgrades existing ledgers without changing categories, transactions or rule references', () => {
+    const db = fresh()
+    runMigrations(db, MIGRATIONS.slice(0, 3))
+    db.exec(`UPDATE categories SET name = 'My hosting', default_allowable_bp = 7000 WHERE name = 'Hosting';
+      INSERT INTO categories (name, kind, default_allowable_bp, is_active, description)
+        VALUES ('phone and mobile', 'expense', 4500, 0, 'Keep my own category');
+      INSERT INTO accounts (name) VALUES ('Test bank');
+      INSERT INTO transactions (account_id, date, amount_minor, original_description, category_id, status)
+        SELECT 1, '2025-05-01', -1000, 'Synthetic payment', id, 'reviewed' FROM categories WHERE name = 'My hosting';
+      INSERT INTO rules (name) VALUES ('My rule');
+      INSERT INTO rule_actions (rule_id, action, value)
+        SELECT 1, 'set_category', CAST(id AS TEXT) FROM categories WHERE name = 'My hosting';`)
+    const before = db.prepare('SELECT * FROM categories ORDER BY id').all() as { id: number }[]
+    const transactions = db.prepare('SELECT * FROM transactions').all()
+    const rules = db.prepare('SELECT * FROM rule_actions').all()
+    expect(runMigrations(db)).toEqual({ from: 3, to: 4 })
+    expect(db.prepare('SELECT * FROM categories WHERE id <= ? ORDER BY id').all(before.at(-1)!.id)).toEqual(before)
+    expect(db.prepare("SELECT COUNT(*) AS n FROM categories WHERE name = 'Phone and mobile' COLLATE NOCASE").get()).toEqual({ n: 1 })
+    expect(db.prepare('SELECT * FROM transactions').all()).toEqual(transactions)
+    expect(db.prepare('SELECT * FROM rule_actions').all()).toEqual(rules)
+    const count = db.prepare('SELECT COUNT(*) AS n FROM categories').get()
+    runMigrations(db)
+    expect(db.prepare('SELECT COUNT(*) AS n FROM categories').get()).toEqual(count)
+  })
+
+  it('does not add expense children beneath a conflicting custom parent kind', () => {
+    const db = fresh()
+    runMigrations(db, MIGRATIONS.slice(0, 3))
+    db.exec("INSERT INTO categories (name, kind) VALUES ('Travel and vehicles', 'income')")
+    runMigrations(db)
+    expect(db.prepare("SELECT 1 FROM categories WHERE name = 'Fuel'").get()).toBeUndefined()
+    expect(db.prepare("SELECT kind FROM categories WHERE name = 'Travel and vehicles'").get()).toEqual({ kind: 'income' })
   })
 })
 

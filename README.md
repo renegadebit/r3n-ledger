@@ -40,6 +40,14 @@ Leave **Create rule for future imports** selected to remember your choice. Rules
 
 Use **Transactions** to search your records or make individual changes. Double-click a transaction to see its original statement details and change history. Press **?** in the app for keyboard shortcuts.
 
+## Ready-made categories
+
+Start with built-in categories for sales and services, stock and materials, office and phone costs, premises and utilities, travel and vehicles, staff and subcontractors, professional fees and insurance, marketing, tools, workwear and training. Business categories are mapped to Self Assessment reporting headings.
+
+Personal tax, personal pensions, loan repayments and fines have separate categories that stay out of business profit. Categories and their allowable percentages are editable in **Categories**; split shared costs to record only the business-use share. A category's name does not automatically make every payment in it allowable.
+
+The expanded categories are added automatically when you open an existing ledger in version 0.1.2 or later. Your existing categories, mappings and transactions are preserved. The defaults are based on [HMRC's self-employed expenses guidance](https://www.gov.uk/expenses-if-youre-self-employed); they are built into the app and do not update from HMRC automatically.
+
 ## Handle the details
 
 - **Shared costs:** split a transaction between categories or businesses, or enter a business-use percentage for a bill that is partly personal.

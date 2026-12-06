@@ -10,6 +10,7 @@ import { createAppContext } from '../src/main/context'
 import { periodLabel } from '../src/main/services/exportService'
 import { safeText } from '../src/main/exports/csv'
 import { makeContext } from './helpers'
+import { LATEST_SCHEMA_VERSION } from '../src/main/db/migrate'
 
 let ctx: ReturnType<typeof makeContext>
 const YEAR = { start: '2025-04-06', end: '2026-04-05', businessId: null }
@@ -211,7 +212,7 @@ describe('backup and restore', () => {
     await live.ctx.services.backups.backup(target)
     expect(live.ctx.repos.settings.getAll().lastBackupAt).toMatch(/^\d{4}-/)
     const summary = live.ctx.services.backups.inspect(target)
-    expect(summary).toMatchObject({ fileName: 'copy.r3nbackup', transactionCount: 1, accountCount: 1, firstDate: '2025-05-01', schemaVersion: 3 })
+    expect(summary).toMatchObject({ fileName: 'copy.r3nbackup', transactionCount: 1, accountCount: 1, firstDate: '2025-05-01', schemaVersion: LATEST_SCHEMA_VERSION })
     live.db.close()
   })
 

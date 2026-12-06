@@ -1,7 +1,7 @@
 {
   "name": "r3n-ledger",
   "productName": "R3N Ledger",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Local-first bookkeeping for UK sole traders preparing Self Assessment accounts",
   "main": "./out/main/index.js",
   "author": "R3N",

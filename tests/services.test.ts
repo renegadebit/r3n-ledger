@@ -9,6 +9,13 @@ function setup() {
   const handlers = createHandlers(
     ctx,
     {
+      updates: {
+        isPreparing: () => false,
+        getState: () => ({ status: 'disabled', version: null, percent: 0, message: null }),
+        check: async () => ({ status: 'disabled', version: null, percent: 0, message: null }),
+        download: () => ({ status: 'disabled', version: null, percent: 0, message: null }),
+        install: async () => ({ status: 'disabled', version: null, percent: 0, message: null })
+      },
       getAppInfo: () => ({ appName: 'R3N Ledger', version: 'test', electronVersion: '0', platform: 'test', databasePath: ':memory:', userDataPath: '' }),
       openDataFolder: async () => {},
       chooseImportFile: async () => null,

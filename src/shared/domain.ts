@@ -100,6 +100,7 @@ export interface ImportProfile {
 export type ThemePreference = 'light' | 'dark' | 'system'
 
 export interface AppSettings {
+  checkForUpdates: boolean
   theme: ThemePreference
   sidebarCollapsed: boolean
   /** Selected tax year, identified by its starting calendar year. */

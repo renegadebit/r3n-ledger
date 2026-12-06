@@ -4,7 +4,7 @@ import type { SettingsUpdate } from '@shared/schemas'
 import { currentTaxYear } from '@shared/taxYear'
 
 export function defaultSettings(): AppSettings {
-  return { theme: 'system', sidebarCollapsed: false, selectedTaxYear: currentTaxYear(), baseCurrency: 'GBP', lastBackupAt: null }
+  return { theme: 'system', sidebarCollapsed: false, selectedTaxYear: currentTaxYear(), baseCurrency: 'GBP', lastBackupAt: null, checkForUpdates: true }
 }
 
 export function createSettingsRepository(db: Db) {

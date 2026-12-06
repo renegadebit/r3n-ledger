@@ -6,8 +6,10 @@ import { call } from '../api'
 import AppIcon from '../components/AppIcon.vue'
 import { useAppStore } from '../stores/app'
 import { useNotifications } from '../stores/notifications'
+import { useUpdatesStore } from '../stores/updates'
 
 const app = useAppStore()
+const updates = useUpdatesStore()
 const notify = useNotifications()
 const themes: { value: ThemePreference; label: string }[] = [
   { value: 'system', label: 'Follow system' },
@@ -81,6 +83,23 @@ async function openDataFolder() {
 <template>
   <div class="page">
     <div class="page-body max-w-3xl space-y-6 p-4">
+      <section>
+        <h2 class="mb-2 text-sm font-semibold">App updates</h2>
+        <p class="mb-2 text-sm">R3N Ledger {{ app.info?.version }}</p>
+        <label class="mb-3 flex items-center gap-2 text-sm">
+          <input type="checkbox" class="checkbox checkbox-sm" :checked="app.settings?.checkForUpdates" @change="app.update({ checkForUpdates: ($event.target as HTMLInputElement).checked })" />
+          Check GitHub for updates automatically
+        </label>
+        <p class="mb-3 text-sm text-base-content/70">Checks run on startup and every six hours. Downloads and restarts wait for you. Your ledger stays on this computer.</p>
+        <p class="mb-3 text-sm" role="status">{{ updates.description }}</p>
+        <progress v-if="updates.state.status === 'downloading'" class="progress progress-primary mb-3 w-full" :value="updates.state.percent" max="100" aria-label="Update download progress" />
+        <div class="flex gap-2">
+          <button class="btn btn-sm" :disabled="updates.busy || ['disabled', 'downloaded'].includes(updates.state.status)" @click="updates.act('check')">Check for updates</button>
+          <button v-if="updates.state.status === 'available'" class="btn btn-primary btn-sm" @click="updates.act('download')">Download update</button>
+          <button v-if="updates.state.status === 'downloaded'" class="btn btn-primary btn-sm" @click="updates.act('install')">Restart and install</button>
+        </div>
+        <p class="mt-2 text-xs text-base-content/60">A safety backup is saved in your data folder before installation.</p>
+      </section>
       <section>
         <h2 class="mb-2 text-sm font-semibold">Appearance</h2>
         <div class="join">

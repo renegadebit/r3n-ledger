@@ -3,6 +3,7 @@ import type { HandlerMap } from './registry'
 import type { AppInfo } from '@shared/domain'
 import { AppError } from '../errors'
 import { basename } from 'node:path'
+import type { UpdateService } from '../services/updateService'
 
 export interface FileFilter {
   name: string
@@ -10,6 +11,7 @@ export interface FileFilter {
 }
 
 export interface HostServices {
+  updates: UpdateService
   getAppInfo(): Omit<AppInfo, 'schemaVersion' | 'latestSchemaVersion'>
   openDataFolder(): Promise<void>
   /** Show a native open-file dialog; returns the chosen path or null. */
@@ -39,6 +41,10 @@ export function createHandlers(ctx: AppContext, host: HostServices, schema: { cu
   }
   return {
     'app:getInfo': () => ({ ...host.getAppInfo(), schemaVersion: schema.current, latestSchemaVersion: schema.latest }),
+    'updates:state': () => host.updates.getState(),
+    'updates:check': () => host.updates.check(),
+    'updates:download': () => host.updates.download(),
+    'updates:install': () => host.updates.install(),
     'app:openDataFolder': () => host.openDataFolder(),
     'app:openLogFolder': () => host.openLogFolder(),
     'app:logError': (report) => host.logRendererError(report),

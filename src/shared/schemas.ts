@@ -26,6 +26,7 @@ export const dateRangeSchema = z
 
 export const settingsUpdateSchema = z
   .object({
+    checkForUpdates: z.boolean(),
     theme: z.enum(['light', 'dark', 'system']),
     sidebarCollapsed: z.boolean(),
     selectedTaxYear: z.number().int().min(2000).max(2100),

@@ -4,6 +4,7 @@
  * handler per channel (enforced by types) and validates input at runtime.
  */
 import { z } from 'zod'
+import type { UpdateState } from '../updates'
 import type {
   Account,
   AppInfo,
@@ -82,6 +83,10 @@ const none = z.undefined()
 
 export const ipcContract = {
   'app:getInfo': def<AppInfo>()(none),
+  'updates:state': def<UpdateState>()(none),
+  'updates:check': def<UpdateState>()(none),
+  'updates:download': def<UpdateState>()(none),
+  'updates:install': def<UpdateState>()(none),
   'app:openDataFolder': def<void>()(none),
   'app:openLogFolder': def<void>()(none),
   /** The renderer reports unexpected errors here so they reach the log file. */

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import ToastHost from '../components/ToastHost.vue'
 import ShortcutsDialog from '../components/ShortcutsDialog.vue'
+import UpdateNotice from '../components/UpdateNotice.vue'
 import { isTypingTarget, modalOpen } from '../utils/keys'
 import { NAV_ITEMS } from '../router'
 import { useAppStore } from '../stores/app'
@@ -123,6 +124,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <AppIcon :name="app.theme === 'dark' ? 'moon' : 'sun'" />
         </button>
       </header>
+      <UpdateNotice />
       <main class="min-h-0 flex-1 overflow-hidden">
         <RouterView />
       </main>

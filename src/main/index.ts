@@ -1,5 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, shell, type WebContents } from 'electron'
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { IPC_CHANNELS } from '@shared/ipc/channels'
@@ -13,6 +13,9 @@ import { createHandlers } from './ipc/handlers'
 import { dispatch } from './ipc/registry'
 import { createLogger, type Logger } from './log'
 import { loadWindowState, trackWindowState } from './windowState'
+import electronUpdater from 'electron-updater'
+import { createUpdateService, type UpdateService } from './services/updateService'
+import { createBackup } from './services/backupService'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 const isSmokeTest = process.env.R3N_SMOKE_TEST === '1'
@@ -20,6 +23,8 @@ const rendererUrl = process.env.ELECTRON_RENDERER_URL
 
 let db: Db | null = null
 let mainWindow: BrowserWindow | null = null
+let updates: UpdateService | null = null
+let activeOperations = 0
 
 function databasePath(): string {
   return process.env.R3N_DB_PATH || join(app.getPath('userData'), 'r3n-ledger.sqlite')
@@ -42,9 +47,30 @@ function isTrustedSender(sender: WebContents, frameUrl: string | undefined): boo
 
 function registerIpc(database: Db): AppContext {
   const ctx = createAppContext(database, { dbPath: databasePath(), dataDir: dataDir() })
+  const { autoUpdater } = electronUpdater
+  autoUpdater.allowPrerelease = false
+  autoUpdater.allowDowngrade = false
+  autoUpdater.logger = {
+    info: (message: string) => logger.info(message),
+    warn: (message: string) => logger.warn(message),
+    error: (message: string) => logger.error(message),
+    debug: () => {}
+  }
+  updates = createUpdateService({
+    driver: autoUpdater,
+    enabled: app.isPackaged && process.platform === 'win32' && !isSmokeTest,
+    canInstall: () => activeOperations === 0,
+    backup: () => {
+      const folder = join(dataDir(), 'backups')
+      mkdirSync(folder, { recursive: true })
+      return createBackup(database, join(folder, `before-update-${Date.now()}.r3nbackup`))
+    },
+    logError: (error) => logger.error('App update failed', error)
+  })
   const handlers = createHandlers(
     ctx,
     {
+      updates,
       getAppInfo: () => ({
         appName: 'R3N Ledger',
         version: app.getVersion(),
@@ -92,11 +118,17 @@ function registerIpc(database: Db): AppContext {
   )
 
   for (const channel of IPC_CHANNELS) {
-    ipcMain.handle(channel, (event, input: unknown) => {
+    ipcMain.handle(channel, async (event, input: unknown) => {
       if (!isTrustedSender(event.sender, event.senderFrame?.url)) {
         return { ok: false, error: { code: 'FORBIDDEN', message: 'Untrusted sender' } }
       }
-      return dispatch(handlers, channel, input, logger)
+      const isUpdate = channel.startsWith('updates:')
+      if (!isUpdate && updates?.getState().status === 'installing') {
+        return { ok: false, error: { code: 'CONFLICT', message: 'The app is restarting to install an update.' } }
+      }
+      if (!isUpdate) activeOperations++
+      try { return await dispatch(handlers, channel, input, logger) }
+      finally { if (!isUpdate) activeOperations-- }
     })
   }
   return ctx
@@ -296,12 +328,22 @@ if (!isSmokeTest && !app.requestSingleInstanceLock()) {
     mainWindow = createWindow()
     if (isSmokeTest) runSmokeTest(mainWindow)
     else {
+      const checkUpdates = () => {
+        if (ctx.repos.settings.getAll().checkForUpdates && updates?.getState().status !== 'disabled') {
+          void updates?.check().catch((error) => logger.error('Update check failed', error))
+        }
+      }
+      setTimeout(checkUpdates, 10_000).unref()
+      setInterval(checkUpdates, 6 * 60 * 60 * 1000).unref()
       // A daily safety copy, shortly after start-up so it doesn't slow the first screen.
       setTimeout(() => {
+        if (updates?.getState().status === 'installing') return
+        activeOperations++
         ctx.services.backups
           .autoBackup()
           .then((name) => name && logger.info(`Automatic backup written: ${name}`))
           .catch((err) => logger.error('Automatic backup failed', err))
+          .finally(() => activeOperations--)
       }, 15_000)
     }
 
@@ -317,5 +359,8 @@ if (!isSmokeTest && !app.requestSingleInstanceLock()) {
   app.on('will-quit', () => {
     db?.close()
     db = null
+  })
+  app.on('before-quit', (event) => {
+    if (updates?.isPreparing()) event.preventDefault()
   })
 }

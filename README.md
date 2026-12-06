@@ -18,7 +18,13 @@ The download is for **64-bit Windows**. You don't need Node.js, Excel or any dev
 
 The installer is not code-signed, so Windows may show a SmartScreen warning. If you downloaded it from this repository's release page and want to proceed, select **More info → Run anyway**.
 
-To update, back up your ledger in Settings, close the app, then run the newer installer. Uninstalling the app keeps your ledger on your computer.
+To update from version 0.1.2 or earlier, back up your ledger in Settings, close the app, then run the newer installer once. Uninstalling the app keeps your ledger on your computer.
+
+## App updates
+
+From version 0.1.3, R3N Ledger checks GitHub for updates after startup and every six hours. When an update is available, choose **Download update**. You can keep working while it downloads, then choose **Restart and install** when you are ready. A safety backup is saved in your data folder before installation.
+
+You can also check manually in **Settings → App updates**, or turn off automatic checks there. Updates are never installed just because you close the app. If you are offline, bookkeeping continues to work as usual.
 
 ## Your first statement
 
@@ -75,6 +81,8 @@ The app also keeps the most recent seven daily safety copies on the same compute
 ## Privacy and your data
 
 There is no online account, cloud sync or automatic bank connection. You choose the statement files to import, and your ledger is stored locally. You choose whether to copy backups or exports elsewhere.
+
+Update checks and downloads connect to GitHub and its download servers. They do not upload your ledger, bank statements or transactions. You can disable automatic checks in Settings.
 
 On Windows, your data normally lives in `%APPDATA%\R3N Ledger`. **Settings** shows the exact location and lets you open the data and log folders. Removing the app does not remove these records.
 

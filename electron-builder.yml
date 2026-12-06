@@ -1,5 +1,10 @@
 appId: uk.r3n.ledger
 productName: R3N Ledger
+publish:
+  - provider: github
+    owner: renegadebit
+    repo: r3n-ledger
+    releaseType: release
 copyright: Copyright © R3N
 directories:
   output: release
@@ -14,6 +19,8 @@ files:
 asarUnpack:
   - node_modules/better-sqlite3/**
 win:
+  # Current releases are unsigned; updates are verified against the GitHub manifest hash.
+  verifyUpdateCodeSignature: false
   target:
     - target: nsis
       arch:

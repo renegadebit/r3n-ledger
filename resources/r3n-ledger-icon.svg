@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="16" y="16" width="480" height="480" rx="104" fill="#101012"/>
+  <!-- Bound ledger. Shared R3N suite tile, palette and visual weight. -->
+  <g fill="#ed2333">
+    <path d="M148 100h16v312h-16a44 44 0 0 1-44-44V144a44 44 0 0 1 44-44Z"/>
+    <path d="M182 100h182a44 44 0 0 1 44 44v224a44 44 0 0 1-44 44H182Z"/>
+  </g>
+  <g fill="#101012">
+    <path d="M216 164h156v32H216zM216 240h156v32H216zM216 316h156v32H216z"/>
+  </g>
+</svg>

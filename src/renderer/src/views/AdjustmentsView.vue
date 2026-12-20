@@ -169,69 +169,71 @@ async function saveFees() {
 
 <template>
   <div class="page">
-    <div class="page-toolbar">
-      <button class="btn btn-primary btn-sm" @click="open()"><AppIcon name="plus" /> Add adjustment</button>
-      <button class="btn btn-sm" @click="openFees">Gross up processor fees…</button>
-      <button class="btn btn-ghost btn-sm" @click="showHelp = !showHelp">{{ showHelp ? 'Hide help' : 'When do I need these?' }}</button>
-      <div class="flex-1" />
-      <span class="text-sm text-base-content/60">{{ rows.length }} in {{ app.rangeText }}</span>
-    </div>
+    <section class="panel flex-1">
+      <div class="page-toolbar">
+        <button class="btn btn-primary btn-sm" @click="open()"><AppIcon name="plus" /> Add adjustment</button>
+        <button class="btn btn-sm" @click="openFees">Gross up processor fees…</button>
+        <button class="btn btn-ghost btn-sm" @click="showHelp = !showHelp">{{ showHelp ? 'Hide help' : 'When do I need these?' }}</button>
+        <div class="flex-1" />
+        <span class="text-sm text-base-content/60">{{ rows.length }} in {{ app.rangeText }}</span>
+      </div>
 
-    <div v-if="showHelp" class="border-b border-base-300 bg-base-200/50 px-4 py-3 text-sm leading-relaxed">
-      <p class="mb-2">Adjustments record business money that isn't on an imported bank statement. They count in your accounts exactly like categorised transactions.</p>
-      <ul class="list-disc space-y-1 pl-5">
-        <li><b>Cash takings and cash spending</b>, e.g. sales at a craft fair or a stall fee paid in cash.</li>
-        <li>
-          <b>Payment processor fees</b> (Etsy, PayPal, Stripe, SumUp). Payouts arrive with the fees already taken off.
-          If you categorise each payout as sales income, use <i>Gross up processor fees</i> with the fees from the processor's statement.
-          That adds the fees to sales and to expenses, so your turnover shows the gross figure and your profit is unchanged.
-          <span class="text-warning">Don't also enter the gross sales as an adjustment, or those sales are counted twice.</span>
-        </li>
-        <li>
-          Alternatively, mark the payouts as <i>Internal transfer</i> and enter the processor's gross sales and fees as adjustments,
-          or import the processor's own statement as a separate account.
-        </li>
-        <li><b>Corrections</b> for anything else your records need to reflect.</li>
-      </ul>
-    </div>
+      <div v-if="showHelp" class="mx-3 mb-2 rounded-field bg-base-200 px-4 py-3 text-sm leading-relaxed">
+        <p class="mb-2">Adjustments record business money that isn't on an imported bank statement. They count in your accounts exactly like categorised transactions.</p>
+        <ul class="list-disc space-y-1 pl-5">
+          <li><b>Cash takings and cash spending</b>, e.g. sales at a craft fair or a stall fee paid in cash.</li>
+          <li>
+            <b>Payment processor fees</b> (Etsy, PayPal, Stripe, SumUp). Payouts arrive with the fees already taken off.
+            If you categorise each payout as sales income, use <i>Gross up processor fees</i> with the fees from the processor's statement.
+            That adds the fees to sales and to expenses, so your turnover shows the gross figure and your profit is unchanged.
+            <span class="text-warning">Don't also enter the gross sales as an adjustment, or those sales are counted twice.</span>
+          </li>
+          <li>
+            Alternatively, mark the payouts as <i>Internal transfer</i> and enter the processor's gross sales and fees as adjustments,
+            or import the processor's own statement as a separate account.
+          </li>
+          <li><b>Corrections</b> for anything else your records need to reflect.</li>
+        </ul>
+      </div>
 
-    <div class="page-body">
-      <table class="data-table table table-pin-rows">
-        <thead>
-          <tr>
-            <th>Date</th><th>Kind</th><th>Description</th><th>Business</th><th>Category</th>
-            <th class="text-right">In</th><th class="text-right">Out</th><th class="text-right">Allow %</th><th class="w-20"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="!rows.length">
-            <td colspan="9" class="py-8 text-center text-base-content/60">No adjustments in {{ app.rangeText }}.</td>
-          </tr>
-          <tr v-for="a in rows" :key="a.id" class="hover:bg-base-200" @dblclick="open(a)">
-            <td class="tabular-nums whitespace-nowrap">{{ a.date }}</td>
-            <td class="whitespace-nowrap">
-              {{ ADJUSTMENT_KIND_LABELS[a.kind] }}
-              <span v-if="a.groupKey" class="badge badge-sm badge-soft badge-info ml-1" title="Created together by a fee gross-up">gross-up</span>
-            </td>
-            <td class="max-w-80 truncate" :title="a.notes ?? ''">{{ a.description }}</td>
-            <td class="text-base-content/70">{{ a.businessId ? reference.businessById.get(a.businessId)?.name : '—' }}</td>
-            <td>{{ a.categoryId ? reference.categoryById.get(a.categoryId)?.name : '—' }}</td>
-            <td class="text-right"><MoneyCell v-if="a.amountMinor > 0" :value="a.amountMinor" class="money-pos" /></td>
-            <td class="text-right"><MoneyCell v-if="a.amountMinor < 0" :value="-a.amountMinor" /></td>
-            <td class="text-right tabular-nums text-base-content/70">{{ a.allowableBp === null ? '' : `${basisPointsToPercent(a.allowableBp)}%` }}</td>
-            <td class="whitespace-nowrap text-right">
-              <button v-if="!a.groupKey" class="btn btn-ghost btn-xs btn-square" title="Edit" @click="open(a)"><AppIcon name="edit" :size="14" /></button>
-              <button class="btn btn-ghost btn-xs btn-square text-error" title="Delete" @click="remove(a)"><AppIcon name="trash" :size="14" /></button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="flex items-center gap-4 border-t border-base-300 px-4 py-1.5 text-sm">
-      <span>In <MoneyCell :value="totals.in" /></span>
-      <span>Out <MoneyCell :value="totals.out" /></span>
-      <span>Net <MoneyCell :value="totals.in - totals.out" colour /></span>
-    </div>
+      <div class="page-body">
+        <table class="data-table table table-sm table-pin-rows">
+          <thead>
+            <tr>
+              <th>Date</th><th>Kind</th><th>Description</th><th>Business</th><th>Category</th>
+              <th class="text-right">In</th><th class="text-right">Out</th><th class="text-right">Allow %</th><th class="w-20"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!rows.length">
+              <td colspan="9" class="py-8! text-center text-base-content/60">No adjustments in {{ app.rangeText }}.</td>
+            </tr>
+            <tr v-for="a in rows" :key="a.id" class="hoverable" @dblclick="open(a)">
+              <td class="tabular-nums whitespace-nowrap">{{ a.date }}</td>
+              <td class="whitespace-nowrap">
+                {{ ADJUSTMENT_KIND_LABELS[a.kind] }}
+                <span v-if="a.groupKey" class="badge badge-sm badge-soft badge-info ml-1" title="Created together by a fee gross-up">gross-up</span>
+              </td>
+              <td class="max-w-80 truncate" :title="a.notes ?? ''">{{ a.description }}</td>
+              <td class="text-base-content/70">{{ a.businessId ? reference.businessById.get(a.businessId)?.name : '—' }}</td>
+              <td>{{ a.categoryId ? reference.categoryById.get(a.categoryId)?.name : '—' }}</td>
+              <td class="text-right"><MoneyCell v-if="a.amountMinor > 0" :value="a.amountMinor" class="money-pos" /></td>
+              <td class="text-right"><MoneyCell v-if="a.amountMinor < 0" :value="-a.amountMinor" /></td>
+              <td class="text-right tabular-nums text-base-content/70">{{ a.allowableBp === null ? '' : `${basisPointsToPercent(a.allowableBp)}%` }}</td>
+              <td class="whitespace-nowrap text-right">
+                <button v-if="!a.groupKey" class="btn btn-ghost btn-xs btn-square" title="Edit" @click="open(a)"><AppIcon name="edit" :size="14" /></button>
+                <button class="btn btn-ghost btn-xs btn-square text-error" title="Delete" @click="remove(a)"><AppIcon name="trash" :size="14" /></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="page-footer">
+        <span>In <MoneyCell :value="totals.in" /></span>
+        <span>Out <MoneyCell :value="totals.out" /></span>
+        <span>Net <MoneyCell :value="totals.in - totals.out" colour /></span>
+      </div>
+    </section>
 
     <dialog ref="dialog" class="modal">
       <form class="modal-box max-w-lg" @submit.prevent="save">

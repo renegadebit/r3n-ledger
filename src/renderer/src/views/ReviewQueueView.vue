@@ -188,7 +188,7 @@ const suggestionText = computed(() => {
 
 <template>
   <div class="page">
-    <div class="page-toolbar">
+    <div class="panel page-toolbar shrink-0 flex-row">
       <input ref="filterInput" v-model="filter" type="search" class="input input-sm w-64" placeholder="Filter merchants… (/)" />
       <label class="label cursor-pointer gap-2 text-sm">
         <input v-model="allYears" type="checkbox" class="checkbox checkbox-xs" /> All tax years
@@ -205,20 +205,20 @@ const suggestionText = computed(() => {
       </span>
     </div>
 
-    <div v-if="!loading && groups.length === 0" class="p-8 text-center text-base-content/70">
+    <div v-if="!loading && groups.length === 0" class="panel flex-1 items-center justify-center text-center text-base-content/70">
       <div class="text-lg font-semibold">Nothing to review 🎉</div>
       <div class="mt-1 text-sm">Every transaction {{ allYears ? '' : `in ${app.rangeText} ` }}has been categorised.</div>
     </div>
 
-    <div v-else class="flex min-h-0 flex-1">
+    <div v-else class="flex min-h-0 flex-1 gap-1.5">
       <!-- Group list -->
-      <ul ref="listEl" class="w-96 shrink-0 overflow-y-auto border-r border-base-300">
+      <ul ref="listEl" class="panel block w-72 shrink-0 xl:w-96 overflow-y-auto p-1.5">
         <li
           v-for="(g, i) in visible"
           :key="g.key"
           :data-active="i === index"
-          class="cursor-pointer border-b border-base-300/60 px-3 py-2"
-          :class="i === index ? 'bg-primary/15 border-l-4 border-l-primary' : 'hover:bg-base-200'"
+          :aria-current="i === index"
+          class="list-item"
           @click="index = i"
         >
           <div class="flex items-center gap-2">
@@ -237,8 +237,8 @@ const suggestionText = computed(() => {
       </ul>
 
       <!-- Decision panel -->
-      <section v-if="current" class="flex min-w-0 flex-1 flex-col">
-        <div class="border-b border-base-300 p-4">
+      <section v-if="current" class="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div class="panel block shrink-0 p-4">
           <div class="flex items-baseline gap-3">
             <h2 class="truncate text-lg font-semibold">{{ current.key }}</h2>
             <span class="text-sm text-base-content/60">{{ current.count }} transaction{{ current.count === 1 ? '' : 's' }} · {{ current.types.join(', ') }}</span>
@@ -246,26 +246,25 @@ const suggestionText = computed(() => {
           <div v-if="current.suggestion" class="mt-1 text-sm text-info">Previously: {{ suggestionText }}</div>
 
           <div class="mt-3 grid max-w-4xl grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-4">
-            <fieldset class="fieldset col-span-2">
+            <fieldset class="fieldset col-span-full">
               <label class="label">Treatment</label>
-              <div class="join">
+              <div class="segmented w-fit">
                 <button
                   v-for="t in TREATMENTS"
                   :key="t"
                   type="button"
-                  class="btn btn-sm join-item"
-                  :class="form.treatment === t ? 'btn-primary' : ''"
+                  :aria-pressed="form.treatment === t"
                   @click="setTreatment(t)"
                 >
                   {{ TREATMENT_LABELS[t] }} <kbd class="kbd kbd-xs ml-1 opacity-60">{{ treatmentKeys[t] }}</kbd>
                 </button>
               </div>
             </fieldset>
-            <fieldset class="fieldset col-span-2">
+            <fieldset class="fieldset">
               <label class="label">Merchant name</label>
               <input v-model="form.merchantName" class="input input-sm w-full" />
             </fieldset>
-            <fieldset class="fieldset col-span-2">
+            <fieldset class="fieldset">
               <label class="label">Category <kbd class="kbd kbd-xs opacity-60">C</kbd></label>
               <CategorySelect ref="categoryBox" v-model="form.categoryId" class="w-full" :placeholder="form.treatment === 'normal' ? 'Choose category…' : 'None'" />
             </fieldset>
@@ -301,18 +300,18 @@ const suggestionText = computed(() => {
           </div>
         </div>
 
-        <div class="min-h-0 flex-1 overflow-auto">
-          <table class="table table-sm table-pin-rows">
+        <div class="panel block flex-1 overflow-auto px-1.5">
+          <table class="data-table table table-sm table-pin-rows">
             <thead>
               <tr><th>Date</th><th>Description</th><th>Reference</th><th>Type</th><th>Account</th><th class="text-right">Amount</th><th>Status</th></tr>
             </thead>
             <tbody>
-              <tr v-for="t in groupRows" :key="t.id" class="cursor-pointer hover:bg-base-200" @dblclick="detail?.open(t.id)">
+              <tr v-for="t in groupRows" :key="t.id" class="hoverable cursor-pointer" @dblclick="detail?.open(t.id)">
                 <td class="tabular-nums whitespace-nowrap">{{ t.date }}</td>
                 <td class="max-w-72 truncate">{{ t.originalDescription }}</td>
                 <td class="max-w-56 truncate text-base-content/70">{{ t.reference }}</td>
                 <td class="text-base-content/70">{{ t.transactionType }}</td>
-                <td class="text-base-content/70">{{ reference.accountById.get(t.accountId)?.name }}</td>
+                <td class="whitespace-nowrap text-base-content/70">{{ reference.accountById.get(t.accountId)?.name }}</td>
                 <td class="text-right"><MoneyCell :value="t.amountMinor" colour /></td>
                 <td><span v-if="t.status === 'flagged'" class="badge badge-sm badge-error badge-soft">Flagged</span></td>
               </tr>

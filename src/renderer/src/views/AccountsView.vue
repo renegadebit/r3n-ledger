@@ -82,36 +82,38 @@ const profileName = (id: number | null) => reference.importProfiles.find((p) => 
 
 <template>
   <div class="page">
-    <div class="page-toolbar">
-      <button class="btn btn-primary btn-sm" @click="open()"><AppIcon name="plus" /> Add account</button>
-      <span class="text-sm text-base-content/60">Bank, card, cash and payment processor accounts.</span>
-    </div>
-    <div class="page-body">
-      <table class="data-table table table-pin-rows">
-        <thead>
-          <tr>
-            <th>Name</th><th>Institution</th><th>Type</th><th>Identifier</th><th>Default business</th>
-            <th>Import profile</th><th class="text-right">Opening balance</th><th>Status</th><th class="w-10"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="reference.accounts.length === 0">
-            <td colspan="9" class="py-6 text-center text-base-content/60">No accounts yet.</td>
-          </tr>
-          <tr v-for="a in reference.accounts" :key="a.id" class="hover:bg-base-200" @dblclick="open(a)">
-            <td class="font-medium">{{ a.name }}</td>
-            <td>{{ a.institution }}</td>
-            <td>{{ ACCOUNT_TYPE_LABELS[a.accountType] }}</td>
-            <td class="tabular-nums">{{ a.accountIdentifier }}</td>
-            <td>{{ reference.businessById.get(a.defaultBusinessId ?? -1)?.name ?? '—' }}</td>
-            <td>{{ profileName(a.defaultImportProfileId) }}</td>
-            <td class="text-right"><MoneyCell :value="a.openingBalanceMinor" :currency="a.currency" /></td>
-            <td><span class="badge badge-sm" :class="a.isActive ? 'badge-success' : 'badge-ghost'">{{ a.isActive ? 'Active' : 'Closed' }}</span></td>
-            <td><button class="btn btn-ghost btn-xs btn-square" title="Edit" @click="open(a)"><AppIcon name="edit" :size="14" /></button></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <section class="panel flex-1">
+      <div class="page-toolbar">
+        <button class="btn btn-primary btn-sm" @click="open()"><AppIcon name="plus" /> Add account</button>
+        <span class="text-sm text-base-content/60">Bank, card, cash and payment processor accounts.</span>
+      </div>
+      <div class="page-body">
+        <table class="data-table table table-sm table-pin-rows">
+          <thead>
+            <tr>
+              <th>Name</th><th>Institution</th><th>Type</th><th>Identifier</th><th>Default business</th>
+              <th>Import profile</th><th class="text-right">Opening balance</th><th>Status</th><th class="w-10"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="reference.accounts.length === 0">
+              <td colspan="9" class="py-6! text-center text-base-content/60">No accounts yet.</td>
+            </tr>
+            <tr v-for="a in reference.accounts" :key="a.id" class="hoverable" @dblclick="open(a)">
+              <td class="font-medium">{{ a.name }}</td>
+              <td>{{ a.institution }}</td>
+              <td>{{ ACCOUNT_TYPE_LABELS[a.accountType] }}</td>
+              <td class="tabular-nums">{{ a.accountIdentifier }}</td>
+              <td>{{ reference.businessById.get(a.defaultBusinessId ?? -1)?.name ?? '—' }}</td>
+              <td>{{ profileName(a.defaultImportProfileId) }}</td>
+              <td class="text-right"><MoneyCell :value="a.openingBalanceMinor" :currency="a.currency" /></td>
+              <td><span class="badge badge-sm" :class="a.isActive ? 'badge-success badge-soft' : 'badge-ghost'">{{ a.isActive ? 'Active' : 'Closed' }}</span></td>
+              <td><button class="btn btn-ghost btn-xs btn-square" title="Edit" @click="open(a)"><AppIcon name="edit" :size="14" /></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     <dialog ref="dialog" class="modal">
       <form class="modal-box max-w-lg" @submit.prevent="save">

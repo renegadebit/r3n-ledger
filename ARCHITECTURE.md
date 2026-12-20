@@ -226,11 +226,14 @@ instead of adding a duplicate.
 
 - Vue 3 `<script setup>`, Pinia setup stores, Vue Router with hash history (works with `file://`).
 - Tailwind CSS 4 and daisyUI 5. The app uses its own black and red themes, `r3n-light` and
-  `r3n-dark`, defined in `styles.css`, with a black sidebar in both. The preference is stored in the
-  database and cached in `localStorage` so the first paint uses the right theme.
+  `r3n-dark`, defined in `styles.css` and shared in style with R3N Mailroom. Screens are rounded
+  `.panel`s on a darker canvas; red marks what is selected, the main action and money going out.
+  The preference is stored in the database and cached in `localStorage` so the first paint uses the
+  right theme. The font is Geist, bundled with the app; its licence is installed in `resources/licenses`.
 - A 15px base font with `*-sm` controls keeps the layout dense but readable.
-- Sidebar overrides are deliberately unlayered CSS. daisyUI's component styles live in a cascade
-  layer that would otherwise win.
+- Field, table and sidebar overrides are deliberately unlayered CSS. daisyUI's component styles live
+  in a cascade layer that would otherwise win. They also beat Tailwind utilities, so padding set on a
+  `.data-table` cell needs the important form (`pl-6!`).
 - The transactions grid renders only visible rows once a page has more than 150
   (`composables/useVirtualRows.ts`, fixed-height rows, spacer rows above and below, overscan 12).
   Keyboard focus is a row index: `ensureVisible` scrolls the focused row into view, and cells carry

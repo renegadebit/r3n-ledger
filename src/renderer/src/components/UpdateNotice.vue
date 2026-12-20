@@ -14,7 +14,7 @@ onBeforeUnmount(() => clearInterval(timer))
 <template>
   <div
     v-if="['available', 'downloading', 'downloaded', 'installing'].includes(updates.state.status) && updates.dismissedVersion !== updates.state.version"
-    class="flex shrink-0 items-center gap-3 border-b border-base-300 bg-base-200 px-4 py-2 text-sm"
+    class="panel mb-1.5 shrink-0 flex-row items-center gap-3 px-4 py-2 text-sm"
     role="status"
   >
     <span class="flex-1">{{ updates.description }}</span>

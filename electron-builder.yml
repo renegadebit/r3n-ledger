@@ -16,6 +16,10 @@ files:
   - out/preload/**
   - out/renderer/**
   - package.json
+# The bundled interface font's licence must travel with it.
+extraResources:
+  - from: node_modules/@fontsource-variable/geist/LICENSE
+    to: licenses/Geist-OFL.txt
 asarUnpack:
   - node_modules/better-sqlite3/**
 win:

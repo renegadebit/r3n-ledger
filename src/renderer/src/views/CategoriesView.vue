@@ -133,49 +133,51 @@ const saLabel = (c: Category) => {
 
 <template>
   <div class="page">
-    <div class="page-toolbar">
-      <button class="btn btn-primary btn-sm" @click="open()"><AppIcon name="plus" /> Add category</button>
-      <label class="flex cursor-pointer items-center gap-2 text-sm">
-        <input v-model="showInactive" type="checkbox" class="checkbox checkbox-sm" /> Show inactive
-      </label>
-      <span class="text-sm text-base-content/60">
-        Subcategories share their parent's kind and use its Self Assessment line unless they set their own.
-      </span>
-    </div>
-    <div class="page-body">
-      <table class="data-table table table-pin-rows">
-        <thead>
-          <tr>
-            <th>Category</th><th>Kind</th><th>Self Assessment line</th><th class="text-right">Default allowable</th>
-            <th class="text-right">Used</th><th>Notes</th><th class="w-32"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="{ category: c, depth } in rows" :key="c.id" class="hover:bg-base-200" :class="c.isActive ? '' : 'opacity-50'" @dblclick="open(c)">
-            <td :style="{ paddingLeft: `${0.75 + depth * 1.25}rem` }" :class="depth === 0 ? 'font-semibold' : ''">
-              {{ c.name }} <span v-if="!c.isActive" class="badge badge-sm badge-ghost ml-1">inactive</span>
-            </td>
-            <td><span class="badge badge-sm badge-soft" :class="kindBadge[c.kind]">{{ kindLabel[c.kind] }}</span></td>
-            <td class="whitespace-nowrap">
-              <span v-if="saLabel(c)" :class="saLabel(c)!.inherited ? 'text-base-content/50' : 'text-base-content/80'" :title="saLabel(c)!.inherited ? 'From the parent category' : ''">
-                {{ saLabel(c)!.text }}
-              </span>
-              <span v-else-if="c.kind !== 'non_business' && !parentIds.has(c.id)" class="text-warning" title="Not mapped: shown separately in Self Assessment totals">Not mapped</span>
-            </td>
-            <td class="tabular-nums text-right" :class="c.defaultAllowableBp < 10_000 && c.kind === 'expense' ? 'text-warning' : ''">
-              <template v-if="c.kind === 'expense'">{{ basisPointsToPercent(c.defaultAllowableBp) }}%</template>
-            </td>
-            <td class="tabular-nums text-right text-base-content/70">{{ useCount(c.id) || '' }}</td>
-            <td class="max-w-80 truncate text-base-content/60" :title="c.description ?? ''">{{ c.description }}</td>
-            <td class="whitespace-nowrap text-right">
-              <button class="btn btn-ghost btn-xs btn-square" title="Add subcategory" @click="open(undefined, c.id)"><AppIcon name="plus" :size="14" /></button>
-              <button class="btn btn-ghost btn-xs btn-square" title="Edit" @click="open(c)"><AppIcon name="edit" :size="14" /></button>
-              <button class="btn btn-ghost btn-xs btn-square text-error" title="Delete (only when unused)" @click="remove(c)"><AppIcon name="trash" :size="14" /></button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <section class="panel flex-1">
+      <div class="page-toolbar">
+        <button class="btn btn-primary btn-sm" @click="open()"><AppIcon name="plus" /> Add category</button>
+        <label class="flex cursor-pointer items-center gap-2 text-sm">
+          <input v-model="showInactive" type="checkbox" class="checkbox checkbox-sm" /> Show inactive
+        </label>
+        <span class="text-sm text-base-content/60">
+          Subcategories share their parent's kind and use its Self Assessment line unless they set their own.
+        </span>
+      </div>
+      <div class="page-body">
+        <table class="data-table table table-sm table-pin-rows">
+          <thead>
+            <tr>
+              <th>Category</th><th>Kind</th><th>Self Assessment line</th><th class="text-right">Default allowable</th>
+              <th class="text-right">Used</th><th>Notes</th><th class="w-32"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="{ category: c, depth } in rows" :key="c.id" class="hoverable" :class="c.isActive ? '' : 'opacity-50'" @dblclick="open(c)">
+              <td :style="{ paddingLeft: `${0.75 + depth * 1.25}rem` }" :class="depth === 0 ? 'font-semibold' : ''">
+                {{ c.name }} <span v-if="!c.isActive" class="badge badge-sm badge-ghost ml-1">inactive</span>
+              </td>
+              <td><span class="badge badge-sm badge-soft" :class="kindBadge[c.kind]">{{ kindLabel[c.kind] }}</span></td>
+              <td class="whitespace-nowrap">
+                <span v-if="saLabel(c)" :class="saLabel(c)!.inherited ? 'text-base-content/50' : 'text-base-content/80'" :title="saLabel(c)!.inherited ? 'From the parent category' : ''">
+                  {{ saLabel(c)!.text }}
+                </span>
+                <span v-else-if="c.kind !== 'non_business' && !parentIds.has(c.id)" class="text-warning" title="Not mapped: shown separately in Self Assessment totals">Not mapped</span>
+              </td>
+              <td class="tabular-nums text-right" :class="c.defaultAllowableBp < 10_000 && c.kind === 'expense' ? 'text-warning' : ''">
+                <template v-if="c.kind === 'expense'">{{ basisPointsToPercent(c.defaultAllowableBp) }}%</template>
+              </td>
+              <td class="tabular-nums text-right text-base-content/70">{{ useCount(c.id) || '' }}</td>
+              <td class="max-w-80 truncate text-base-content/60" :title="c.description ?? ''">{{ c.description }}</td>
+              <td class="whitespace-nowrap text-right">
+                <button class="btn btn-ghost btn-xs btn-square" title="Add subcategory" @click="open(undefined, c.id)"><AppIcon name="plus" :size="14" /></button>
+                <button class="btn btn-ghost btn-xs btn-square" title="Edit" @click="open(c)"><AppIcon name="edit" :size="14" /></button>
+                <button class="btn btn-ghost btn-xs btn-square text-error" title="Delete (only when unused)" @click="remove(c)"><AppIcon name="trash" :size="14" /></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     <dialog ref="dialog" class="modal">
       <form class="modal-box max-w-lg" @submit.prevent="save">

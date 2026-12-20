@@ -67,7 +67,7 @@ function onChanged() {
       </div>
       <div class="mt-3 min-h-0 flex-1 overflow-auto">
         <div v-if="!result" class="p-6 text-center"><span class="loading loading-spinner" /></div>
-        <table v-else class="table table-sm table-pin-rows">
+        <table v-else class="data-table table table-sm table-pin-rows">
           <thead>
             <tr>
               <th>Date</th><th>Description</th><th>Merchant</th><th>Category</th><th>Business</th>
@@ -83,7 +83,7 @@ function onChanged() {
             <tr
               v-for="l in result.lines"
               :key="`${l.source}-${l.sourceId}`"
-              class="hover:bg-base-200"
+              class="hoverable"
               :class="l.transactionId ? 'cursor-pointer' : ''"
               @dblclick="l.transactionId && detail?.open(l.transactionId)"
             >

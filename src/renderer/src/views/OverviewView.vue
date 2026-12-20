@@ -48,24 +48,24 @@ const businessName = (id: number | null) => (id === null ? 'No business' : (refe
 
 <template>
   <div class="page">
-    <div class="page-toolbar text-sm">
+    <div v-if="reference.businesses.length > 1" class="panel page-toolbar shrink-0 flex-row px-4 text-sm">
       <span class="font-semibold">{{ app.customRange ? '' : 'Tax year ' }}{{ app.rangeText }}</span>
       <span class="text-base-content/60 tabular-nums">{{ app.range.start }} to {{ app.range.end }}</span>
       <div class="flex-1" />
-      <select v-if="reference.businesses.length > 1" v-model="businessId" class="select select-sm w-48">
+      <select v-model="businessId" class="select select-sm w-48">
         <option :value="null">All businesses</option>
         <option v-for="b in reference.businesses" :key="b.id" :value="b.id">{{ b.name }}</option>
       </select>
     </div>
 
-    <div v-if="summary && pl" class="page-body p-4">
-      <div v-if="backupDue" role="alert" class="alert alert-soft mb-4 max-w-5xl py-2 text-sm">
+    <div v-if="summary && pl" class="min-h-0 flex-1 overflow-auto">
+      <div v-if="backupDue" role="alert" class="alert alert-soft mb-1.5 py-2 text-sm">
         <span>{{ backupDue }} Keep a copy of your ledger somewhere other than this computer.</span>
         <RouterLink to="/settings" class="btn btn-sm">Back up</RouterLink>
       </div>
 
       <!-- Things that make the figures incomplete -->
-      <div v-if="pl.uncategorised.count || summary.flaggedCount || unmapped.length" class="mb-4 flex max-w-5xl flex-col gap-2">
+      <div v-if="pl.uncategorised.count || summary.flaggedCount || unmapped.length" class="mb-1.5 flex flex-col gap-1.5">
         <div v-if="pl.uncategorised.count" role="alert" class="alert alert-warning alert-soft py-2 text-sm">
           <span>
             <b>{{ pl.uncategorised.count }}</b> business transaction{{ pl.uncategorised.count === 1 ? ' has' : 's have' }} no category
@@ -84,37 +84,39 @@ const businessName = (id: number | null) => (id === null ? 'No business' : (refe
         </div>
       </div>
 
-      <div class="grid max-w-5xl gap-6 lg:grid-cols-2">
+      <div class="grid items-start gap-1.5 lg:grid-cols-2">
         <!-- Profit -->
-        <section>
-          <h2 class="mb-2 flex items-baseline gap-3 font-semibold">
+        <div class="space-y-1.5">
+          <section class="panel px-1.5 pb-3">
+          <h2 class="panel-title px-2.5">
             Profit (cash basis)
             <RouterLink to="/reports" class="link text-sm font-normal">Full reports and exports</RouterLink>
           </h2>
-          <table class="table table-sm">
+          <table class="data-table table table-sm">
             <tbody>
               <tr><th class="font-normal">Business income</th><td class="text-right"><MoneyCell :value="pl.incomeMinor" /></td></tr>
               <tr><th class="font-normal">Business expenses</th><td class="text-right"><MoneyCell :value="pl.expensesMinor" /></td></tr>
               <tr>
-                <th class="pl-8 font-normal text-base-content/70" title="Business spending in categories, or at percentages, that don't count as allowable">less: not allowable</th>
+                <th class="pl-6! font-normal text-base-content/70" title="Business spending in categories, or at percentages, that don't count as allowable">less: not allowable</th>
                 <td class="text-right text-base-content/70"><MoneyCell :value="pl.disallowableExpensesMinor" /></td>
               </tr>
               <tr><th class="font-normal">Allowable expenses</th><td class="text-right"><MoneyCell :value="pl.allowableExpensesMinor" /></td></tr>
-              <tr class="border-t-2 border-base-content/20 text-base">
+              <tr class="total text-base">
                 <th>Net profit</th>
                 <td class="text-right font-semibold"><MoneyCell :value="pl.netProfitMinor" colour /></td>
               </tr>
             </tbody>
           </table>
-          <p class="mt-1 text-xs text-base-content/50">
+          <p class="mt-1 px-2.5 text-xs text-base-content/60">
             Income less allowable expenses, from {{ pl.lineCounts.transaction + pl.lineCounts.allocation }} transaction lines
             <template v-if="pl.lineCounts.allocation">(including {{ pl.lineCounts.allocation }} split parts)</template>
             and {{ pl.lineCounts.adjustment }} adjustment{{ pl.lineCounts.adjustment === 1 ? '' : 's' }}.
           </p>
+          </section>
 
-          <template v-if="pl.byBusiness.length > 1">
-            <h2 class="mb-2 mt-6 font-semibold">By business</h2>
-            <table class="table table-sm">
+          <section v-if="pl.byBusiness.length > 1" class="panel px-1.5 pb-2">
+            <h2 class="panel-title px-2.5">By business</h2>
+            <table class="data-table table table-sm">
               <thead><tr><th>Business</th><th class="text-right">Income</th><th class="text-right">Allowable expenses</th><th class="text-right">Net profit</th></tr></thead>
               <tbody>
                 <tr v-for="b in pl.byBusiness" :key="b.businessId ?? 'none'">
@@ -125,10 +127,11 @@ const businessName = (id: number | null) => (id === null ? 'No business' : (refe
                 </tr>
               </tbody>
             </table>
-          </template>
+          </section>
 
-          <h2 class="mb-2 mt-6 font-semibold">Not in profit</h2>
-          <table class="table table-sm">
+          <section class="panel px-1.5 pb-2">
+          <h2 class="panel-title px-2.5">Not in profit</h2>
+          <table class="data-table table table-sm">
             <thead><tr><th></th><th class="text-right">Count</th><th class="text-right">In</th><th class="text-right">Out</th></tr></thead>
             <tbody>
               <tr>
@@ -151,13 +154,15 @@ const businessName = (id: number | null) => (id === null ? 'No business' : (refe
               </tr>
             </tbody>
           </table>
-        </section>
+          </section>
+        </div>
 
         <!-- Self Assessment lines -->
-        <section>
-          <h2 class="mb-2 font-semibold">Self Assessment summary</h2>
-          <div v-if="!pl.bySaLine.length" class="text-sm text-base-content/60">Nothing categorised in this period yet.</div>
-          <table v-else class="table table-sm">
+        <div class="space-y-1.5">
+          <section class="panel px-1.5 pb-3">
+          <h2 class="panel-title px-2.5">Self Assessment summary</h2>
+          <div v-if="!pl.bySaLine.length" class="px-2.5 text-sm text-base-content/60">Nothing categorised in this period yet.</div>
+          <table v-else class="data-table table table-sm">
             <thead>
               <tr><th>Line</th><th class="text-right">Total</th><th class="text-right" title="Disallowable expenses">Not allowable</th></tr>
             </thead>
@@ -175,13 +180,15 @@ const businessName = (id: number | null) => (id === null ? 'No business' : (refe
               </tr>
             </tbody>
           </table>
-          <p class="mt-2 text-xs text-base-content/50">
+          <p class="mt-2 px-2.5 text-xs text-base-content/60">
             Self-employment expense lines with any disallowable part, for the cash basis. Check the figures and box numbers against the
             current HMRC form before you file.
           </p>
+          </section>
 
-          <h2 class="mb-2 mt-6 font-semibold">Housekeeping</h2>
-          <table class="table table-sm">
+          <section class="panel px-1.5 pb-2">
+          <h2 class="panel-title px-2.5">Housekeeping</h2>
+          <table class="data-table table table-sm">
             <tbody>
               <tr><th class="font-normal text-base-content/70">Transactions in period</th><td class="text-right tabular-nums">{{ summary.transactionCount }}</td></tr>
               <tr><th class="font-normal text-base-content/70">Active bank accounts</th><td class="text-right tabular-nums">{{ summary.accountCount }}</td></tr>
@@ -189,10 +196,11 @@ const businessName = (id: number | null) => (id === null ? 'No business' : (refe
               <tr><th class="font-normal text-base-content/70">Last import</th><td class="text-right">{{ summary.lastImportAt?.slice(0, 16).replace('T', ' ') ?? '—' }}</td></tr>
             </tbody>
           </table>
-        </section>
+          </section>
+        </div>
       </div>
 
-      <div v-if="summary.accountCount === 0" class="mt-6 max-w-xl text-sm">
+      <div v-if="summary.accountCount === 0" class="panel mt-1.5 block p-4 text-sm">
         <div class="mb-1 font-semibold">Getting started</div>
         <ol class="list-inside list-decimal text-base-content/80">
           <li><RouterLink class="link" to="/accounts">Add a bank account</RouterLink></li>
@@ -200,7 +208,7 @@ const businessName = (id: number | null) => (id === null ? 'No business' : (refe
           <li>Import a statement, categorise, review, then report and export.</li>
         </ol>
       </div>
-      <p class="mt-6 max-w-xl text-xs text-base-content/50">
+      <p class="px-4 py-3 text-xs text-base-content/60">
         R3N Ledger helps you prepare figures for your accounts. It does not provide tax advice or file returns with HMRC.
       </p>
     </div>

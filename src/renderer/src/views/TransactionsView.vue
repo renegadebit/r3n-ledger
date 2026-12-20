@@ -495,259 +495,261 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <div class="page">
-    <!-- Filters -->
-    <div class="page-toolbar flex-wrap">
-      <input
-        ref="searchInput"
-        v-model="filters.search"
-        type="search"
-        class="input input-sm w-64"
-        placeholder="Search description, reference, amount… (Ctrl+F)"
-      />
-      <select v-model="filters.accountId" class="select select-sm w-40">
-        <option :value="null">All accounts</option>
-        <option v-for="a in reference.accounts" :key="a.id" :value="a.id">{{ a.name }}</option>
-      </select>
-      <CategorySelect v-model="filters.categoryId" class="w-44" placeholder="All categories" />
-      <select v-model="filters.businessId" class="select select-sm w-40">
-        <option :value="null">All businesses</option>
-        <option v-for="b in reference.businesses" :key="b.id" :value="b.id">{{ b.name }}</option>
-      </select>
-      <select v-model="filters.status" class="select select-sm w-32">
-        <option value="">Any status</option>
-        <option v-for="s in CATEGORISATION_STATUSES" :key="s" :value="s">{{ statusLabel[s] }}</option>
-      </select>
-      <select v-model="filters.treatment" class="select select-sm w-36">
-        <option value="">Any treatment</option>
-        <option v-for="t in TREATMENTS" :key="t" :value="t">{{ TREATMENT_LABELS[t] }}</option>
-      </select>
-      <select v-model="filters.direction" class="select select-sm w-28">
-        <option value="">In &amp; out</option>
-        <option value="in">Money in</option>
-        <option value="out">Money out</option>
-      </select>
-      <label class="label cursor-pointer gap-1 text-sm">
-        <input v-model="filters.useTaxYear" type="checkbox" class="checkbox checkbox-xs" /> {{ app.rangeText }}
-      </label>
-      <template v-if="!filters.useTaxYear">
-        <input v-model="filters.start" type="date" class="input input-sm w-36" />
-        <input v-model="filters.end" type="date" class="input input-sm w-36" />
-      </template>
-      <select v-model="groupBy" class="select select-sm w-36">
-        <option value="">No grouping</option>
-        <option v-for="g in GROUP_BY_OPTIONS" :key="g" :value="g">Group: {{ groupLabels[g] }}</option>
-      </select>
-      <button class="btn btn-ghost btn-sm" @click="clearFilters">Reset</button>
-      <div class="flex-1" />
-      <button class="btn btn-sm" @click="openManual"><AppIcon name="plus" /> Manual entry</button>
-    </div>
-
-    <div v-if="activeChips.length" class="flex flex-wrap gap-1 border-b border-base-300 px-4 py-1.5">
-      <button v-for="c in activeChips" :key="c.label" class="badge badge-primary badge-soft gap-1" @click="c.clear()">
-        {{ c.label }} <AppIcon name="close" :size="12" />
-      </button>
-    </div>
-
-    <!-- Bulk edit bar -->
-    <div v-if="selected.size > 0" class="flex flex-wrap items-center gap-2 border-b border-primary/40 bg-primary/10 px-4 py-2 text-sm">
-      <b>{{ selected.size }}</b> selected
-      <button
-        v-if="!allMatchingSelected && result && result.total > selected.size"
-        class="link link-primary"
-        @click="selectAllMatching"
-      >
-        Select all {{ result.total }} matching
-      </button>
-      <span class="mx-1 h-5 border-l border-base-300" />
-      <CategorySelect
-        :model-value="bulk.categoryId ?? null"
-        class="w-48"
-        placeholder="Set category…"
-        @update:model-value="bulk.categoryId = $event"
-      />
-      <select v-model="bulk.businessId" class="select select-sm w-40">
-        <option :value="undefined">Set business…</option>
-        <option :value="null">No business</option>
-        <option v-for="b in reference.businesses" :key="b.id" :value="b.id">{{ b.name }}</option>
-      </select>
-      <select v-model="bulk.treatment" class="select select-sm w-36">
-        <option value="">Set treatment…</option>
-        <option v-for="t in TREATMENTS" :key="t" :value="t">{{ TREATMENT_LABELS[t] }}</option>
-      </select>
-      <input v-model="bulk.allowable" class="input input-sm w-24" placeholder="Allow %" inputmode="decimal" />
-      <button class="btn btn-primary btn-sm" @click="applyBulk">Apply</button>
-      <span class="mx-1 h-5 border-l border-base-300" />
-      <button class="btn btn-ghost btn-sm" @click="bulkStatus('reviewed')">Mark reviewed</button>
-      <button class="btn btn-ghost btn-sm" @click="bulkStatus('uncategorised')">Mark to do</button>
-      <button class="btn btn-ghost btn-sm" @click="bulkStatus('flagged')">Flag</button>
-      <span class="mx-1 h-5 border-l border-base-300" />
-      <button class="btn btn-ghost btn-sm" title="Create a reusable rule from these transactions" @click="createRuleFromSelection">Create rule…</button>
-      <button v-if="selected.size === 1 && !allMatchingSelected" class="btn btn-ghost btn-sm" title="Split between categories, businesses or personal use" @click="splitSelected">Split…</button>
-      <button class="btn btn-ghost btn-sm" title="Run all enabled rules on the selection (reviewed rows are left alone)" @click="runRulesOnSelection">Run rules</button>
-      <button class="btn btn-ghost btn-sm text-error" @click="deleteSelected">Delete manual</button>
-      <div class="flex-1" />
-      <button class="btn btn-ghost btn-sm" @click="clearSelection">Clear (Esc)</button>
-    </div>
-
-    <div ref="scroller" class="page-body relative" @scroll.passive="virt.onScroll">
-      <div v-if="loading" class="absolute right-3 top-2 z-20"><span class="loading loading-spinner loading-sm" /></div>
-
-      <!-- Grouped view -->
-      <table v-if="groupBy" class="data-table table table-pin-rows">
-        <thead>
-          <tr>
-            <th>{{ groupLabels[groupBy] }}</th><th class="text-right">Transactions</th>
-            <th class="text-right">Money in</th><th class="text-right">Money out</th><th class="text-right">Net</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="g in groups" :key="String(g.key)" class="cursor-pointer hover:bg-base-200" @click="drillInto(g)">
-            <td :class="g.key === null ? 'italic text-base-content/60' : ''">{{ g.label }}</td>
-            <td class="tabular-nums text-right">{{ g.count }}</td>
-            <td class="text-right"><MoneyCell :value="g.inMinor || null" /></td>
-            <td class="text-right"><MoneyCell :value="g.outMinor || null" /></td>
-            <td class="text-right"><MoneyCell :value="g.inMinor - g.outMinor" colour /></td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr class="font-semibold">
-            <td>{{ groups.length }} groups</td>
-            <td class="tabular-nums text-right">{{ groupTotals.count }}</td>
-            <td class="text-right"><MoneyCell :value="groupTotals.inMinor" /></td>
-            <td class="text-right"><MoneyCell :value="groupTotals.outMinor" /></td>
-            <td class="text-right"><MoneyCell :value="groupTotals.inMinor - groupTotals.outMinor" colour /></td>
-          </tr>
-        </tfoot>
-      </table>
-
-      <!-- Transaction grid -->
-      <table v-else class="data-table table table-sm table-pin-rows">
-        <thead>
-          <tr class="select-none">
-            <th class="w-8"><input type="checkbox" class="checkbox checkbox-xs" :checked="allPageSelected" @change="togglePage" /></th>
-            <th class="cursor-pointer whitespace-nowrap" @click="sortOn('date')">Date {{ sortIcon('date') }}</th>
-            <th class="cursor-pointer" @click="sortOn('description')">Description {{ sortIcon('description') }}</th>
-            <th class="cursor-pointer" @click="sortOn('counterparty')">Merchant {{ sortIcon('counterparty') }}</th>
-            <th class="hidden 2xl:table-cell">Reference</th>
-            <th v-if="showAccount" class="cursor-pointer" @click="sortOn('account')">Account {{ sortIcon('account') }}</th>
-            <th class="cursor-pointer text-right" @click="sortOn('amount')">In {{ sortIcon('amount') }}</th>
-            <th class="cursor-pointer text-right" @click="sortOn('amount')">Out</th>
-            <th class="cursor-pointer" @click="sortOn('business')">Business {{ sortIcon('business') }}</th>
-            <th class="cursor-pointer" @click="sortOn('category')">Category {{ sortIcon('category') }}</th>
-            <th>Treatment</th>
-            <th class="text-right">Allow %</th>
-            <th class="cursor-pointer" @click="sortOn('status')">Status {{ sortIcon('status') }}</th>
-            <th>Notes</th>
-          </tr>
-        </thead>
-        <tbody ref="tbody">
-          <tr v-if="virt.topPad.value" aria-hidden="true"><td colspan="14" class="border-0 p-0" :style="{ height: `${virt.topPad.value}px` }" /></tr>
-          <tr v-if="result && result.rows.length === 0">
-            <td colspan="14" class="py-8 text-center text-base-content/60">
-              No transactions match. <RouterLink v-if="!result.total" to="/imports" class="link">Import a statement</RouterLink>
-            </td>
-          </tr>
-          <tr
-            v-for="{ t, index } in visibleRows"
-            :key="t.id"
-            data-row
-            :data-id="t.id"
-            class="hover:bg-base-200"
-            :class="[
-              selected.has(t.id) ? 'bg-primary/10' : '',
-              t.treatment !== 'normal' && !t.allocationCount ? 'text-base-content/55' : '',
-              index === focused ? 'outline outline-2 -outline-offset-2 outline-primary/70' : ''
-            ]"
-            @click="focused = index"
-            @dblclick="($event.target as HTMLElement).closest('select,input') || detail?.open(t.id)"
-          >
-            <td><input type="checkbox" class="checkbox checkbox-xs" :checked="selected.has(t.id)" @click="toggle(t.id, $event)" /></td>
-            <td class="tabular-nums whitespace-nowrap">{{ t.date }}</td>
-            <td class="max-w-56 truncate" :title="t.reference ? `${t.originalDescription}
-Reference: ${t.reference}` : t.originalDescription">
-              {{ t.originalDescription }}
-              <span v-if="t.source === 'manual'" class="badge badge-xs badge-ghost ml-1">manual</span>
-              <span v-if="t.refundOfId" class="badge badge-xs badge-soft badge-info ml-1" title="Linked to the payment it refunds">refund</span>
-            </td>
-            <td class="max-w-48 truncate">{{ t.merchantName ?? t.counterparty }}</td>
-            <td class="hidden max-w-40 truncate text-base-content/70 2xl:table-cell" :title="t.reference ?? ''">{{ t.reference }}</td>
-            <td v-if="showAccount" class="whitespace-nowrap text-base-content/70">{{ accountName(t.accountId) }}</td>
-            <td class="text-right"><MoneyCell v-if="t.amountMinor > 0" :value="t.amountMinor" class="money-pos" /></td>
-            <td class="text-right"><MoneyCell v-if="t.amountMinor < 0" :value="-t.amountMinor" /></td>
-            <td v-if="t.allocationCount" colspan="4">
-              <button class="btn btn-ghost btn-xs gap-1" title="Split between several categories or uses: click to edit" @click="splitDialog?.open(t)">
-                <AppIcon name="split" :size="14" /> Split into {{ t.allocationCount }} parts
-              </button>
-            </td>
-            <td v-if="!t.allocationCount">
-              <select
-                data-cell="business"
-                class="select select-xs w-36"
-                :value="t.businessId ?? ''"
-                @change="editRow(t, { businessId: Number(($event.target as HTMLSelectElement).value) || null })"
-              >
-                <option value="">—</option>
-                <option v-for="b in reference.businesses" :key="b.id" :value="b.id">{{ b.name }}</option>
-              </select>
-            </td>
-            <td v-if="!t.allocationCount"><CategorySelect data-cell="category" :model-value="t.categoryId" size="xs" class="w-44" @update:model-value="editRow(t, { categoryId: $event })" /></td>
-            <td v-if="!t.allocationCount">
-              <select
-                data-cell="treatment"
-                class="select select-xs w-32"
-                :value="t.treatment"
-                @change="editRow(t, { treatment: ($event.target as HTMLSelectElement).value as Treatment })"
-              >
-                <option v-for="tr in TREATMENTS" :key="tr" :value="tr">{{ TREATMENT_LABELS[tr] }}</option>
-              </select>
-            </td>
-            <td v-if="!t.allocationCount" class="text-right">
-              <input
-                class="input input-xs w-16 text-right tabular-nums"
-                :class="t.allowableBp === null ? 'text-base-content/50' : ''"
-                :value="basisPointsToPercent(t.effectiveAllowableBp)"
-                :title="t.allowableBp === null ? 'Category default' : 'Set on this transaction'"
-                @change="editAllowable(t, $event)"
-              />
-            </td>
-            <td><span class="badge badge-sm badge-soft whitespace-nowrap" :class="statusClass[t.status]" :title="ruleNameFor(t)">{{ statusLabel[t.status] }}</span></td>
-            <td>
-              <input
-                data-cell="notes"
-                class="input input-xs w-32"
-                :value="t.notes ?? ''"
-                placeholder="—"
-                @change="editRow(t, { notes: ($event.target as HTMLInputElement).value })"
-              />
-            </td>
-          </tr>
-          <tr v-if="virt.bottomPad.value" aria-hidden="true"><td colspan="14" class="border-0 p-0" :style="{ height: `${virt.bottomPad.value}px` }" /></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Footer: totals and pagination -->
-    <div v-if="!groupBy && result" class="flex items-center gap-4 border-t border-base-300 px-4 py-1.5 text-sm">
-      <span><b>{{ result.total }}</b> transactions</span>
-      <span>In <MoneyCell :value="result.totals.inMinor" /></span>
-      <span>Out <MoneyCell :value="result.totals.outMinor" /></span>
-      <span>Net <MoneyCell :value="result.totals.inMinor - result.totals.outMinor" colour /></span>
-      <span class="text-base-content/50">(all treatments; see Reports for profit)</span>
-      <div class="flex-1" />
-      <select v-model.number="paging.pageSize" class="select select-xs w-24" @change="paging.page = 1; load()">
-        <option :value="50">50 / page</option>
-        <option :value="100">100 / page</option>
-        <option :value="250">250 / page</option>
-        <option :value="500">500 / page</option>
-        <option :value="1000">1,000 / page</option>
-        <option :value="5000">5,000 / page</option>
-      </select>
-      <div class="join">
-        <button class="btn btn-xs join-item" :disabled="paging.page <= 1" @click="paging.page--">‹</button>
-        <span class="btn btn-xs join-item pointer-events-none tabular-nums">{{ paging.page }} / {{ pageCount }}</span>
-        <button class="btn btn-xs join-item" :disabled="paging.page >= pageCount" @click="paging.page++">›</button>
+    <section class="panel flex-1">
+      <!-- Filters -->
+      <div class="page-toolbar flex-wrap">
+        <input
+          ref="searchInput"
+          v-model="filters.search"
+          type="search"
+          class="input input-sm w-64"
+          placeholder="Search description, reference, amount… (Ctrl+F)"
+        />
+        <select v-model="filters.accountId" class="select select-sm w-40">
+          <option :value="null">All accounts</option>
+          <option v-for="a in reference.accounts" :key="a.id" :value="a.id">{{ a.name }}</option>
+        </select>
+        <CategorySelect v-model="filters.categoryId" class="w-44" placeholder="All categories" />
+        <select v-model="filters.businessId" class="select select-sm w-40">
+          <option :value="null">All businesses</option>
+          <option v-for="b in reference.businesses" :key="b.id" :value="b.id">{{ b.name }}</option>
+        </select>
+        <select v-model="filters.status" class="select select-sm w-32">
+          <option value="">Any status</option>
+          <option v-for="s in CATEGORISATION_STATUSES" :key="s" :value="s">{{ statusLabel[s] }}</option>
+        </select>
+        <select v-model="filters.treatment" class="select select-sm w-36">
+          <option value="">Any treatment</option>
+          <option v-for="t in TREATMENTS" :key="t" :value="t">{{ TREATMENT_LABELS[t] }}</option>
+        </select>
+        <select v-model="filters.direction" class="select select-sm w-28">
+          <option value="">In &amp; out</option>
+          <option value="in">Money in</option>
+          <option value="out">Money out</option>
+        </select>
+        <label class="label cursor-pointer gap-1 text-sm">
+          <input v-model="filters.useTaxYear" type="checkbox" class="checkbox checkbox-xs" /> {{ app.rangeText }}
+        </label>
+        <template v-if="!filters.useTaxYear">
+          <input v-model="filters.start" type="date" class="input input-sm w-36" />
+          <input v-model="filters.end" type="date" class="input input-sm w-36" />
+        </template>
+        <select v-model="groupBy" class="select select-sm w-36">
+          <option value="">No grouping</option>
+          <option v-for="g in GROUP_BY_OPTIONS" :key="g" :value="g">Group: {{ groupLabels[g] }}</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" @click="clearFilters">Reset</button>
+        <div class="flex-1" />
+        <button class="btn btn-sm" @click="openManual"><AppIcon name="plus" /> Manual entry</button>
       </div>
-    </div>
+
+      <div v-if="activeChips.length" class="flex flex-wrap gap-1 px-3 pb-2">
+        <button v-for="c in activeChips" :key="c.label" class="badge badge-primary badge-soft gap-1" @click="c.clear()">
+          {{ c.label }} <AppIcon name="close" :size="12" />
+        </button>
+      </div>
+
+      <!-- Bulk edit bar -->
+      <div v-if="selected.size > 0" class="mx-1.5 mb-1.5 flex flex-wrap items-center gap-2 rounded-field bg-(--selected) px-2.5 py-2 text-sm">
+        <b>{{ selected.size }}</b> selected
+        <button
+          v-if="!allMatchingSelected && result && result.total > selected.size"
+          class="link text-brand"
+          @click="selectAllMatching"
+        >
+          Select all {{ result.total }} matching
+        </button>
+        <span class="mx-1 h-5 border-l border-base-300" />
+        <CategorySelect
+          :model-value="bulk.categoryId ?? null"
+          class="w-48"
+          placeholder="Set category…"
+          @update:model-value="bulk.categoryId = $event"
+        />
+        <select v-model="bulk.businessId" class="select select-sm w-40">
+          <option :value="undefined">Set business…</option>
+          <option :value="null">No business</option>
+          <option v-for="b in reference.businesses" :key="b.id" :value="b.id">{{ b.name }}</option>
+        </select>
+        <select v-model="bulk.treatment" class="select select-sm w-36">
+          <option value="">Set treatment…</option>
+          <option v-for="t in TREATMENTS" :key="t" :value="t">{{ TREATMENT_LABELS[t] }}</option>
+        </select>
+        <input v-model="bulk.allowable" class="input input-sm w-24" placeholder="Allow %" inputmode="decimal" />
+        <button class="btn btn-primary btn-sm" @click="applyBulk">Apply</button>
+        <span class="mx-1 h-5 border-l border-base-300" />
+        <button class="btn btn-ghost btn-sm" @click="bulkStatus('reviewed')">Mark reviewed</button>
+        <button class="btn btn-ghost btn-sm" @click="bulkStatus('uncategorised')">Mark to do</button>
+        <button class="btn btn-ghost btn-sm" @click="bulkStatus('flagged')">Flag</button>
+        <span class="mx-1 h-5 border-l border-base-300" />
+        <button class="btn btn-ghost btn-sm" title="Create a reusable rule from these transactions" @click="createRuleFromSelection">Create rule…</button>
+        <button v-if="selected.size === 1 && !allMatchingSelected" class="btn btn-ghost btn-sm" title="Split between categories, businesses or personal use" @click="splitSelected">Split…</button>
+        <button class="btn btn-ghost btn-sm" title="Run all enabled rules on the selection (reviewed rows are left alone)" @click="runRulesOnSelection">Run rules</button>
+        <button class="btn btn-ghost btn-sm text-error" @click="deleteSelected">Delete manual</button>
+        <div class="flex-1" />
+        <button class="btn btn-ghost btn-sm" @click="clearSelection">Clear (Esc)</button>
+      </div>
+
+      <div ref="scroller" class="page-body relative" @scroll.passive="virt.onScroll">
+        <div v-if="loading" class="absolute right-3 top-2 z-20"><span class="loading loading-spinner loading-sm" /></div>
+
+        <!-- Grouped view -->
+        <table v-if="groupBy" class="data-table table table-sm table-pin-rows">
+          <thead>
+            <tr>
+              <th>{{ groupLabels[groupBy] }}</th><th class="text-right">Transactions</th>
+              <th class="text-right">Money in</th><th class="text-right">Money out</th><th class="text-right">Net</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="g in groups" :key="String(g.key)" class="hoverable cursor-pointer" @click="drillInto(g)">
+              <td :class="g.key === null ? 'italic text-base-content/60' : ''">{{ g.label }}</td>
+              <td class="tabular-nums text-right">{{ g.count }}</td>
+              <td class="text-right"><MoneyCell :value="g.inMinor || null" /></td>
+              <td class="text-right"><MoneyCell :value="g.outMinor || null" /></td>
+              <td class="text-right"><MoneyCell :value="g.inMinor - g.outMinor" colour /></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="font-semibold">
+              <td>{{ groups.length }} groups</td>
+              <td class="tabular-nums text-right">{{ groupTotals.count }}</td>
+              <td class="text-right"><MoneyCell :value="groupTotals.inMinor" /></td>
+              <td class="text-right"><MoneyCell :value="groupTotals.outMinor" /></td>
+              <td class="text-right"><MoneyCell :value="groupTotals.inMinor - groupTotals.outMinor" colour /></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <!-- Transaction grid -->
+        <table v-else class="data-table table table-sm table-pin-rows [&_:is(th,td)]:px-1.5!">
+          <thead>
+            <tr class="select-none">
+              <th class="w-8"><input type="checkbox" class="checkbox checkbox-xs" :checked="allPageSelected" @change="togglePage" /></th>
+              <th class="cursor-pointer whitespace-nowrap" @click="sortOn('date')">Date {{ sortIcon('date') }}</th>
+              <th class="cursor-pointer" @click="sortOn('description')">Description {{ sortIcon('description') }}</th>
+              <th class="cursor-pointer" @click="sortOn('counterparty')">Merchant {{ sortIcon('counterparty') }}</th>
+              <th class="hidden 2xl:table-cell">Reference</th>
+              <th v-if="showAccount" class="cursor-pointer" @click="sortOn('account')">Account {{ sortIcon('account') }}</th>
+              <th class="cursor-pointer text-right" @click="sortOn('amount')">In {{ sortIcon('amount') }}</th>
+              <th class="cursor-pointer text-right" @click="sortOn('amount')">Out</th>
+              <th class="cursor-pointer" @click="sortOn('business')">Business {{ sortIcon('business') }}</th>
+              <th class="cursor-pointer" @click="sortOn('category')">Category {{ sortIcon('category') }}</th>
+              <th>Treatment</th>
+              <th class="text-right">Allow %</th>
+              <th class="cursor-pointer" @click="sortOn('status')">Status {{ sortIcon('status') }}</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody ref="tbody">
+            <tr v-if="virt.topPad.value" aria-hidden="true"><td colspan="14" class="border-0 p-0" :style="{ height: `${virt.topPad.value}px` }" /></tr>
+            <tr v-if="result && result.rows.length === 0">
+              <td colspan="14" class="py-8! text-center text-base-content/60">
+                No transactions match. <RouterLink v-if="!result.total" to="/imports" class="link">Import a statement</RouterLink>
+              </td>
+            </tr>
+            <tr
+              v-for="{ t, index } in visibleRows"
+              :key="t.id"
+              data-row
+              :data-id="t.id"
+              class="hoverable"
+              :aria-selected="selected.has(t.id)"
+              :class="[
+                t.treatment !== 'normal' && !t.allocationCount ? 'text-base-content/55' : '',
+                index === focused ? 'rounded-field outline outline-2 -outline-offset-2 outline-primary/70' : ''
+              ]"
+              @click="focused = index"
+              @dblclick="($event.target as HTMLElement).closest('select,input') || detail?.open(t.id)"
+            >
+              <td><input type="checkbox" class="checkbox checkbox-xs" :checked="selected.has(t.id)" @click="toggle(t.id, $event)" /></td>
+              <td class="tabular-nums whitespace-nowrap">{{ t.date }}</td>
+              <td class="max-w-56 truncate" :title="t.reference ? `${t.originalDescription}
+  Reference: ${t.reference}` : t.originalDescription">
+                {{ t.originalDescription }}
+                <span v-if="t.source === 'manual'" class="badge badge-xs badge-ghost ml-1">manual</span>
+                <span v-if="t.refundOfId" class="badge badge-xs badge-soft badge-info ml-1" title="Linked to the payment it refunds">refund</span>
+              </td>
+              <td class="max-w-48 truncate">{{ t.merchantName ?? t.counterparty }}</td>
+              <td class="hidden max-w-40 truncate text-base-content/70 2xl:table-cell" :title="t.reference ?? ''">{{ t.reference }}</td>
+              <td v-if="showAccount" class="whitespace-nowrap text-base-content/70">{{ accountName(t.accountId) }}</td>
+              <td class="text-right"><MoneyCell v-if="t.amountMinor > 0" :value="t.amountMinor" class="money-pos" /></td>
+              <td class="text-right"><MoneyCell v-if="t.amountMinor < 0" :value="-t.amountMinor" /></td>
+              <td v-if="t.allocationCount" colspan="4">
+                <button class="btn btn-ghost btn-xs gap-1" title="Split between several categories or uses: click to edit" @click="splitDialog?.open(t)">
+                  <AppIcon name="split" :size="14" /> Split into {{ t.allocationCount }} parts
+                </button>
+              </td>
+              <td v-if="!t.allocationCount">
+                <select
+                  data-cell="business"
+                  class="select select-xs w-30"
+                  :value="t.businessId ?? ''"
+                  @change="editRow(t, { businessId: Number(($event.target as HTMLSelectElement).value) || null })"
+                >
+                  <option value="">—</option>
+                  <option v-for="b in reference.businesses" :key="b.id" :value="b.id">{{ b.name }}</option>
+                </select>
+              </td>
+              <td v-if="!t.allocationCount"><CategorySelect data-cell="category" :model-value="t.categoryId" size="xs" class="w-38" @update:model-value="editRow(t, { categoryId: $event })" /></td>
+              <td v-if="!t.allocationCount">
+                <select
+                  data-cell="treatment"
+                  class="select select-xs w-30"
+                  :value="t.treatment"
+                  @change="editRow(t, { treatment: ($event.target as HTMLSelectElement).value as Treatment })"
+                >
+                  <option v-for="tr in TREATMENTS" :key="tr" :value="tr">{{ TREATMENT_LABELS[tr] }}</option>
+                </select>
+              </td>
+              <td v-if="!t.allocationCount" class="text-right">
+                <input
+                  class="input input-xs w-12 text-right tabular-nums"
+                  :class="t.allowableBp === null ? 'text-base-content/50' : ''"
+                  :value="basisPointsToPercent(t.effectiveAllowableBp)"
+                  :title="t.allowableBp === null ? 'Category default' : 'Set on this transaction'"
+                  @change="editAllowable(t, $event)"
+                />
+              </td>
+              <td><span class="badge badge-sm badge-soft whitespace-nowrap" :class="statusClass[t.status]" :title="ruleNameFor(t)">{{ statusLabel[t.status] }}</span></td>
+              <td>
+                <input
+                  data-cell="notes"
+                  class="input input-xs w-24"
+                  :value="t.notes ?? ''"
+                  placeholder="—"
+                  @change="editRow(t, { notes: ($event.target as HTMLInputElement).value })"
+                />
+              </td>
+            </tr>
+            <tr v-if="virt.bottomPad.value" aria-hidden="true"><td colspan="14" class="border-0 p-0" :style="{ height: `${virt.bottomPad.value}px` }" /></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer: totals and pagination -->
+      <div v-if="!groupBy && result" class="page-footer">
+        <span><b>{{ result.total }}</b> transactions</span>
+        <span>In <MoneyCell :value="result.totals.inMinor" /></span>
+        <span>Out <MoneyCell :value="result.totals.outMinor" /></span>
+        <span>Net <MoneyCell :value="result.totals.inMinor - result.totals.outMinor" colour /></span>
+        <span class="text-base-content/50">(all treatments; see Reports for profit)</span>
+        <div class="flex-1" />
+        <select v-model.number="paging.pageSize" class="select select-xs w-28" @change="paging.page = 1; load()">
+          <option :value="50">50 / page</option>
+          <option :value="100">100 / page</option>
+          <option :value="250">250 / page</option>
+          <option :value="500">500 / page</option>
+          <option :value="1000">1,000 / page</option>
+          <option :value="5000">5,000 / page</option>
+        </select>
+        <div class="join">
+          <button class="btn btn-xs join-item" :disabled="paging.page <= 1" @click="paging.page--">‹</button>
+          <span class="btn btn-xs join-item pointer-events-none tabular-nums">{{ paging.page }} / {{ pageCount }}</span>
+          <button class="btn btn-xs join-item" :disabled="paging.page >= pageCount" @click="paging.page++">›</button>
+        </div>
+      </div>
+    </section>
 
     <TransactionDetailDialog ref="detail" @changed="load" @split="splitDialog?.open($event)" />
     <SplitDialog ref="splitDialog" @saved="load" />
@@ -773,9 +775,9 @@ Reference: ${t.reference}` : t.originalDescription">
           </fieldset>
           <fieldset class="fieldset">
             <label class="label">Direction</label>
-            <div class="join">
-              <button type="button" class="btn btn-sm join-item" :class="{ 'btn-primary': manual.direction === 'out' }" @click="manual.direction = 'out'">Money out</button>
-              <button type="button" class="btn btn-sm join-item" :class="{ 'btn-primary': manual.direction === 'in' }" @click="manual.direction = 'in'">Money in</button>
+            <div class="segmented w-fit">
+              <button type="button" :aria-pressed="manual.direction === 'out'" @click="manual.direction = 'out'">Money out</button>
+              <button type="button" :aria-pressed="manual.direction === 'in'" @click="manual.direction = 'in'">Money in</button>
             </div>
           </fieldset>
           <fieldset class="fieldset">

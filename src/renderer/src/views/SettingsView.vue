@@ -82,12 +82,12 @@ async function openDataFolder() {
 
 <template>
   <div class="page">
-    <div class="page-body max-w-3xl space-y-6 p-4">
-      <section>
+    <div class="min-h-0 max-w-3xl flex-1 space-y-1.5 overflow-auto">
+      <section class="panel block p-4">
         <h2 class="mb-2 text-sm font-semibold">App updates</h2>
         <p class="mb-2 text-sm">R3N Ledger {{ app.info?.version }}</p>
         <label class="mb-3 flex items-center gap-2 text-sm">
-          <input type="checkbox" class="checkbox checkbox-sm" :checked="app.settings?.checkForUpdates" @change="app.update({ checkForUpdates: ($event.target as HTMLInputElement).checked })" />
+          <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" :checked="app.settings?.checkForUpdates" @change="app.update({ checkForUpdates: ($event.target as HTMLInputElement).checked })" />
           Check GitHub for updates automatically
         </label>
         <p class="mb-3 text-sm text-base-content/70">Checks run on startup and every six hours. Downloads and restarts wait for you. Your ledger stays on this computer.</p>
@@ -100,14 +100,13 @@ async function openDataFolder() {
         </div>
         <p class="mt-2 text-xs text-base-content/60">A safety backup is saved in your data folder before installation.</p>
       </section>
-      <section>
+      <section class="panel block p-4">
         <h2 class="mb-2 text-sm font-semibold">Appearance</h2>
-        <div class="join">
+        <div class="segmented">
           <button
             v-for="t in themes"
             :key="t.value"
-            class="btn btn-sm join-item"
-            :class="{ 'btn-active btn-primary': app.theme === t.value }"
+            :aria-pressed="app.theme === t.value"
             @click="app.setTheme(t.value)"
           >
             {{ t.label }}
@@ -115,7 +114,7 @@ async function openDataFolder() {
         </div>
       </section>
 
-      <section>
+      <section class="panel block p-4">
         <h2 class="mb-2 text-sm font-semibold">Data</h2>
         <p class="mb-2 text-sm text-base-content/70">
           All data is stored locally in a single SQLite database on this computer.
@@ -134,7 +133,7 @@ async function openDataFolder() {
         </div>
       </section>
 
-      <section>
+      <section class="panel block p-4">
         <h2 class="mb-2 text-sm font-semibold">Backup and restore</h2>
         <p class="mb-2 text-sm text-base-content/70">
           A backup is a complete copy of your ledger in one file. Keep copies somewhere other than this computer, such as a USB stick.
@@ -153,7 +152,7 @@ async function openDataFolder() {
         </div>
       </section>
 
-      <section>
+      <section class="panel block p-4">
         <h2 class="mb-2 text-sm font-semibold">Keyboard shortcuts</h2>
         <p class="text-sm text-base-content/70">
           Press <kbd class="kbd kbd-sm">?</kbd> anywhere, or use the <b>?</b> button in the header, to see every shortcut.
@@ -187,7 +186,7 @@ async function openDataFolder() {
         <div class="modal-backdrop" @click="!restoring && restoreDialog?.close()" />
       </dialog>
 
-      <section v-if="app.info" class="text-xs text-base-content/60">
+      <section v-if="app.info" class="px-4 py-2 text-xs text-base-content/60">
         {{ app.info.appName }} {{ app.info.version }} · Electron {{ app.info.electronVersion }} · {{ app.info.platform }}
       </section>
     </div>

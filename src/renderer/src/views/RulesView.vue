@@ -215,76 +215,78 @@ function showMerchants() {
 
 <template>
   <div class="page">
-    <div class="page-toolbar">
-      <div role="tablist" class="tabs tabs-box tabs-sm">
-        <button role="tab" class="tab" :class="{ 'tab-active': tab === 'rules' }" @click="tab = 'rules'">Rules ({{ rulesStore.rules.length }})</button>
-        <button role="tab" class="tab" :class="{ 'tab-active': tab === 'merchants' }" @click="showMerchants">Merchants</button>
+    <section class="panel flex-1">
+      <div class="page-toolbar">
+        <div role="tablist" class="segmented">
+          <button role="tab" :aria-selected="tab === 'rules'" @click="tab = 'rules'">Rules ({{ rulesStore.rules.length }})</button>
+          <button role="tab" :aria-selected="tab === 'merchants'" @click="showMerchants">Merchants</button>
+        </div>
+        <template v-if="tab === 'rules'">
+          <input v-model="search" type="search" class="input input-sm w-64" placeholder="Filter rules…" />
+          <div class="flex-1" />
+          <button class="btn btn-sm" :disabled="!rulesStore.rules.length" @click="openApply()">Apply rules…</button>
+          <button class="btn btn-primary btn-sm" @click="openEditor()"><AppIcon name="plus" /> New rule</button>
+        </template>
       </div>
-      <template v-if="tab === 'rules'">
-        <input v-model="search" type="search" class="input input-sm w-64" placeholder="Filter rules…" />
-        <div class="flex-1" />
-        <button class="btn btn-sm" :disabled="!rulesStore.rules.length" @click="openApply()">Apply rules…</button>
-        <button class="btn btn-primary btn-sm" @click="openEditor()"><AppIcon name="plus" /> New rule</button>
-      </template>
-    </div>
 
-    <div v-if="tab === 'rules'" class="page-body">
-      <table class="data-table table table-pin-rows">
-        <thead>
-          <tr>
-            <th class="w-24">Order</th><th>Name</th><th>When</th><th>Then</th>
-            <th class="text-right">Matches</th><th>Last matched</th><th>On</th><th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="filtered.length === 0">
-            <td colspan="8" class="py-8 text-center text-base-content/60">
-              No rules yet. Categorise merchant groups in the <RouterLink to="/review" class="link">Review Queue</RouterLink> to create rules as you go.
-            </td>
-          </tr>
-          <tr v-for="r in filtered" :key="r.id" class="hover:bg-base-200" :class="r.isEnabled ? '' : 'opacity-50'" @dblclick="editRule(r)">
-            <td class="whitespace-nowrap">
-              <span class="tabular-nums text-base-content/60">{{ r.priority }}</span>
-              <button class="btn btn-ghost btn-xs px-1" title="Move up" :disabled="!!search" @click="move(r, -1)">▲</button>
-              <button class="btn btn-ghost btn-xs px-1" title="Move down" :disabled="!!search" @click="move(r, 1)">▼</button>
-            </td>
-            <td class="font-medium">
-              {{ r.name }}
-              <span v-if="!r.stopProcessing" class="badge badge-xs badge-ghost ml-1" title="Lower-priority rules also run">continues</span>
-            </td>
-            <td class="max-w-md text-base-content/80">{{ describe(r) }}</td>
-            <td class="max-w-sm">{{ describeActions(r) }}</td>
-            <td class="tabular-nums text-right">{{ r.matchCount }}</td>
-            <td class="tabular-nums whitespace-nowrap text-base-content/60">{{ r.lastMatchedAt?.slice(0, 10) ?? '—' }}</td>
-            <td><input type="checkbox" class="toggle toggle-sm toggle-primary" :checked="r.isEnabled" @change="toggle(r)" /></td>
-            <td class="whitespace-nowrap text-right">
-              <button class="btn btn-ghost btn-xs" @click="editRule(r)">Edit</button>
-              <button class="btn btn-ghost btn-xs" @click="duplicateRule(r)">Copy</button>
-              <button class="btn btn-ghost btn-xs" @click="openApply([r.id])">Apply</button>
-              <button class="btn btn-ghost btn-xs text-error" @click="removeRule(r)">Delete</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <div v-if="tab === 'rules'" class="page-body">
+        <table class="data-table table table-sm table-pin-rows">
+          <thead>
+            <tr>
+              <th class="w-24">Order</th><th>Name</th><th>When</th><th>Then</th>
+              <th class="text-right">Matches</th><th>Last matched</th><th>On</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="filtered.length === 0">
+              <td colspan="8" class="py-8! text-center text-base-content/60">
+                No rules yet. Categorise merchant groups in the <RouterLink to="/review" class="link">Review Queue</RouterLink> to create rules as you go.
+              </td>
+            </tr>
+            <tr v-for="r in filtered" :key="r.id" class="hoverable" :class="r.isEnabled ? '' : 'opacity-50'" @dblclick="editRule(r)">
+              <td class="whitespace-nowrap">
+                <span class="tabular-nums text-base-content/60">{{ r.priority }}</span>
+                <button class="btn btn-ghost btn-xs px-1" title="Move up" :disabled="!!search" @click="move(r, -1)">▲</button>
+                <button class="btn btn-ghost btn-xs px-1" title="Move down" :disabled="!!search" @click="move(r, 1)">▼</button>
+              </td>
+              <td class="font-medium">
+                {{ r.name }}
+                <span v-if="!r.stopProcessing" class="badge badge-xs badge-ghost ml-1" title="Lower-priority rules also run">continues</span>
+              </td>
+              <td class="max-w-md text-base-content/80">{{ describe(r) }}</td>
+              <td class="max-w-sm">{{ describeActions(r) }}</td>
+              <td class="tabular-nums text-right">{{ r.matchCount }}</td>
+              <td class="tabular-nums whitespace-nowrap text-base-content/60">{{ r.lastMatchedAt?.slice(0, 10) ?? '—' }}</td>
+              <td><input type="checkbox" class="toggle toggle-sm toggle-primary" :checked="r.isEnabled" @change="toggle(r)" /></td>
+              <td class="whitespace-nowrap text-right">
+                <button class="btn btn-ghost btn-xs" @click="editRule(r)">Edit</button>
+                <button class="btn btn-ghost btn-xs" @click="duplicateRule(r)">Copy</button>
+                <button class="btn btn-ghost btn-xs" @click="openApply([r.id])">Apply</button>
+                <button class="btn btn-ghost btn-xs text-error" @click="removeRule(r)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-    <div v-else class="page-body">
-      <table class="data-table table table-pin-rows">
-        <thead>
-          <tr><th>Merchant name (click to rename)</th><th>Recognised from bank text</th><th class="text-right">Transactions</th></tr>
-        </thead>
-        <tbody>
-          <tr v-if="merchants.length === 0">
-            <td colspan="3" class="py-8 text-center text-base-content/60">Merchants are created when you categorise groups in the Review Queue or a rule sets a merchant name.</td>
-          </tr>
-          <tr v-for="m in merchants" :key="m.id">
-            <td><input class="input input-sm input-ghost w-64 font-medium" :value="m.name" @change="renameMerchant(m, $event)" /></td>
-            <td class="text-base-content/70">{{ m.aliases.join(' · ') }}</td>
-            <td class="tabular-nums text-right">{{ m.transactionCount }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <div v-else class="page-body">
+        <table class="data-table table table-sm table-pin-rows">
+          <thead>
+            <tr><th>Merchant name (click to rename)</th><th>Recognised from bank text</th><th class="text-right">Transactions</th></tr>
+          </thead>
+          <tbody>
+            <tr v-if="merchants.length === 0">
+              <td colspan="3" class="py-8! text-center text-base-content/60">Merchants are created when you categorise groups in the Review Queue or a rule sets a merchant name.</td>
+            </tr>
+            <tr v-for="m in merchants" :key="m.id" class="hoverable">
+              <td><input class="input input-sm w-64 font-medium" :value="m.name" @change="renameMerchant(m, $event)" /></td>
+              <td class="text-base-content/70">{{ m.aliases.join(' · ') }}</td>
+              <td class="tabular-nums text-right">{{ m.transactionCount }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     <!-- Rule editor -->
     <dialog ref="editorDialog" class="modal" @close="editing = null">
@@ -332,7 +334,7 @@ function showMerchants() {
             </div>
           </div>
           <div class="mt-2 max-h-80 overflow-auto rounded-box border border-base-300">
-            <table class="table table-xs table-pin-rows">
+            <table class="data-table table table-sm table-pin-rows">
               <thead><tr><th>Date</th><th>Description</th><th class="text-right">Amount</th><th>Changes</th></tr></thead>
               <tbody>
                 <tr v-for="row in applyResult.sample" :key="row.transactionId">
@@ -345,7 +347,7 @@ function showMerchants() {
                     </span>
                   </td>
                 </tr>
-                <tr v-if="applyResult.sample.length === 0"><td colspan="4" class="py-4 text-center text-base-content/60">Nothing to change.</td></tr>
+                <tr v-if="applyResult.sample.length === 0"><td colspan="4" class="py-4! text-center text-base-content/60">Nothing to change.</td></tr>
               </tbody>
             </table>
           </div>

@@ -176,14 +176,14 @@ const canCommit = computed(
 
 <template>
   <div class="page">
-    <div class="page-toolbar">
-      <button class="btn btn-primary btn-sm" :disabled="wizardOpen" @click="startWizard"><AppIcon name="imports" /> Import statement</button>
-      <span class="text-sm text-base-content/60">Starling CSV, generic CSV and Excel (.xlsx). Duplicates are detected automatically.</span>
-    </div>
+    <section class="panel max-h-[75%] shrink-0">
+      <div class="page-toolbar">
+        <button class="btn btn-primary btn-sm" :disabled="wizardOpen" @click="startWizard"><AppIcon name="imports" /> Import statement</button>
+        <span class="text-sm text-base-content/60">Starling CSV, generic CSV and Excel (.xlsx). Duplicates are detected automatically.</span>
+      </div>
 
-    <div class="page-body">
       <!-- Wizard -->
-      <section v-if="wizardOpen" class="border-b border-base-300 bg-base-200/40 p-4">
+      <div v-if="wizardOpen" class="min-h-0 flex-1 overflow-auto px-4 pb-4">
         <div v-if="reference.accounts.length === 0" role="alert" class="alert alert-warning mb-3">
           <span>Add a bank account first.</span>
           <RouterLink to="/accounts" class="btn btn-sm">Bank Accounts</RouterLink>
@@ -261,7 +261,7 @@ const canCommit = computed(
                 v-for="h in headerOptions"
                 :key="h"
                 class="btn btn-xs"
-                :class="config.descriptionColumns.includes(h) ? 'btn-primary' : 'btn-ghost border-base-300'"
+                :class="config.descriptionColumns.includes(h) ? 'btn-primary' : ''"
                 @click="toggleDescription(h)"
               >
                 {{ h }}
@@ -289,7 +289,7 @@ const canCommit = computed(
 
         <!-- Preview rows -->
         <div v-if="preview && preview.rows.length" class="mt-3 max-h-80 overflow-auto rounded-box border border-base-300 bg-base-100">
-          <table class="table table-sm table-pin-rows">
+          <table class="data-table table table-sm table-pin-rows">
             <thead>
               <tr><th>Row</th><th>Date</th><th>Description</th><th>Reference</th><th>Type</th><th class="text-right">Amount</th><th class="text-right">Balance</th><th></th></tr>
             </thead>
@@ -323,10 +323,12 @@ const canCommit = computed(
             Import {{ newCount }} new transaction{{ newCount === 1 ? '' : 's' }}
           </button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- History -->
-      <table class="data-table table table-pin-rows">
+    <section class="panel min-h-32 flex-1" aria-label="Import history">
+      <div class="page-body pt-1.5">
+      <table class="data-table table table-sm table-pin-rows">
         <thead>
           <tr>
             <th>Imported</th><th>Account</th><th>File</th><th>Period</th><th class="text-right">Rows</th>
@@ -335,9 +337,9 @@ const canCommit = computed(
         </thead>
         <tbody>
           <tr v-if="history.length === 0">
-            <td colspan="10" class="py-6 text-center text-base-content/60">No imports yet.</td>
+            <td colspan="10" class="py-6! text-center text-base-content/60">No imports yet.</td>
           </tr>
-          <tr v-for="h in history" :key="h.id" class="hover:bg-base-200" :class="h.status === 'rolled_back' ? 'opacity-50' : ''">
+          <tr v-for="h in history" :key="h.id" class="hoverable" :class="h.status === 'rolled_back' ? 'opacity-50' : ''">
             <td class="tabular-nums whitespace-nowrap">{{ h.createdAt.slice(0, 16).replace('T', ' ') }}</td>
             <td>{{ h.accountName }}</td>
             <td>{{ h.fileName }}</td>
@@ -360,6 +362,7 @@ const canCommit = computed(
           </tr>
         </tbody>
       </table>
-    </div>
+      </div>
+    </section>
   </div>
 </template>

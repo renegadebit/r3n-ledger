@@ -40,25 +40,27 @@ async function save() {
 
 <template>
   <div class="page">
-    <div class="page-toolbar">
-      <button class="btn btn-primary btn-sm" @click="open()"><AppIcon name="plus" /> Add business</button>
-      <span class="text-sm text-base-content/60">Separate trading activities within one set of books.</span>
-    </div>
-    <div class="page-body">
-      <table class="data-table table table-pin-rows">
-        <thead>
-          <tr><th>Name</th><th>Description</th><th>Status</th><th class="w-10"></th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="b in reference.businesses" :key="b.id" class="hover:bg-base-200" @dblclick="open(b)">
-            <td class="font-medium">{{ b.name }}</td>
-            <td class="text-base-content/70">{{ b.description }}</td>
-            <td><span class="badge badge-sm" :class="b.isActive ? 'badge-success' : 'badge-ghost'">{{ b.isActive ? 'Active' : 'Inactive' }}</span></td>
-            <td><button class="btn btn-ghost btn-xs btn-square" title="Edit" @click="open(b)"><AppIcon name="edit" :size="14" /></button></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <section class="panel flex-1">
+      <div class="page-toolbar">
+        <button class="btn btn-primary btn-sm" @click="open()"><AppIcon name="plus" /> Add business</button>
+        <span class="text-sm text-base-content/60">Separate trading activities within one set of books.</span>
+      </div>
+      <div class="page-body">
+        <table class="data-table table table-sm table-pin-rows">
+          <thead>
+            <tr><th>Name</th><th>Description</th><th>Status</th><th class="w-10"></th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="b in reference.businesses" :key="b.id" class="hoverable" @dblclick="open(b)">
+              <td class="font-medium">{{ b.name }}</td>
+              <td class="text-base-content/70">{{ b.description }}</td>
+              <td><span class="badge badge-sm" :class="b.isActive ? 'badge-success badge-soft' : 'badge-ghost'">{{ b.isActive ? 'Active' : 'Inactive' }}</span></td>
+              <td><button class="btn btn-ghost btn-xs btn-square" title="Edit" @click="open(b)"><AppIcon name="edit" :size="14" /></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     <dialog ref="dialog" class="modal">
       <form class="modal-box max-w-md" @submit.prevent="save">

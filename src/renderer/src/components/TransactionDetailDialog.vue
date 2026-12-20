@@ -107,7 +107,7 @@ const sourceLabel = { user: 'You', rule: 'Rule', import: 'Import', system: 'Syst
 
       <div v-if="detail.allocations.length" class="mt-4">
         <div class="mb-1 text-sm font-semibold">Split into {{ detail.allocations.length }} parts</div>
-        <table class="table table-sm">
+        <table class="data-table table table-sm">
           <tbody>
             <tr v-for="a in detail.allocations" :key="a.id">
               <td class="w-28 text-right"><MoneyCell :value="Math.abs(a.amountMinor)" /></td>
@@ -145,9 +145,9 @@ const sourceLabel = { user: 'You', rule: 'Rule', import: 'Import', system: 'Syst
         <div v-if="!candidates.length" class="text-sm text-base-content/60">
           No earlier {{ detail.transaction.amountMinor > 0 ? 'payments' : 'receipts' }} from this merchant or for this amount in the last 400 days.
         </div>
-        <table v-else class="table table-sm">
+        <table v-else class="data-table table table-sm">
           <tbody>
-            <tr v-for="c in candidates" :key="c.id" class="hover:bg-base-200">
+            <tr v-for="c in candidates" :key="c.id" class="hoverable">
               <td class="tabular-nums">{{ c.date }}</td>
               <td class="max-w-64 truncate">{{ c.description }}</td>
               <td class="text-right"><MoneyCell :value="c.amountMinor" colour /></td>

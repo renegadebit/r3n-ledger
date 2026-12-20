@@ -60,7 +60,7 @@ const SECTIONS: { title: string; keys: [string[], string][] }[] = [
       <h3 class="mb-3 font-semibold">Keyboard shortcuts</h3>
       <div class="grid gap-x-8 gap-y-4 md:grid-cols-2">
         <section v-for="s in SECTIONS" :key="s.title" :class="s.title === 'Transactions' ? 'md:row-span-2' : ''">
-          <h4 class="mb-1 text-sm font-semibold text-primary">{{ s.title }}</h4>
+          <h4 class="mb-1 text-sm font-semibold text-brand">{{ s.title }}</h4>
           <table class="table table-xs">
             <tbody>
               <tr v-for="[keys, what] in s.keys" :key="what">

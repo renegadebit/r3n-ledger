@@ -187,7 +187,7 @@ async function openDataFolder() {
       </dialog>
 
       <section v-if="app.info" class="px-4 py-2 text-xs text-base-content/60">
-        {{ app.info.appName }} {{ app.info.version }} · Electron {{ app.info.electronVersion }} · {{ app.info.platform }}
+        {{ app.info.appName }} {{ app.info.version }} · Electron {{ app.info.electronVersion }} · {{ app.info.platform }} · Free software under GPL-3.0-or-later
       </section>
     </div>
   </div>

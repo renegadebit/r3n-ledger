@@ -5,17 +5,18 @@ publish:
     owner: renegadebit
     repo: r3n-ledger
     releaseType: release
-copyright: Copyright © R3N
+copyright: Copyright © R3N. Licensed under GPL-3.0-or-later.
 directories:
   output: release
   buildResources: resources
-# Only the built app. Never source, tests, statements, workbooks or databases.
+# Only the built app and the licence. Never source, tests, statements, workbooks or databases.
 # Name the build folders explicitly: out/ can hold other, unrelated files.
 files:
   - out/main/**
   - out/preload/**
   - out/renderer/**
   - package.json
+  - LICENSE
 # The bundled interface font's licence must travel with it.
 extraResources:
   - from: node_modules/@fontsource-variable/geist/LICENSE

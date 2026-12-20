@@ -93,3 +93,7 @@ On Windows, your data normally lives in `%APPDATA%\R3N Ledger`. **Settings** sho
 **[Report a problem or suggest an improvement](https://github.com/renegadebit/r3n-ledger/issues)**. Include your app version, what you were trying to do and any error message. Please leave bank statements, account details and other private financial records out of issues and screenshots.
 
 For working on the app itself, see [Development and release instructions](DEVELOPMENT.md), [Architecture](ARCHITECTURE.md) and the [Roadmap](ROADMAP.md).
+
+## Licence
+
+R3N Ledger is free software under the [GNU General Public License, version 3 or later](LICENSE). The bundled interface font, Geist, is under the SIL Open Font License.
